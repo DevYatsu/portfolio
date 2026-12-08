@@ -1,11 +1,12 @@
 ---
+import "@fontsource-variable/big-shoulders-display";
 import "@fontsource-variable/jetbrains-mono";
 import "../styles/tokens.css";
 import "../styles/globals.css";
 
 import Header from "../components/Header.astro";
 import { ClientRouter } from "astro:transitions";
-import { projects } from "../data/portfolio";
+import { works } from "../data/portfolio";
 import { routePath } from "../lib/route";
 import type { Language } from "../types";
 
@@ -26,8 +27,8 @@ interface Props {
 }
 
 const defaultDescriptions: Record<Language, string> = {
-	en: "Official portfolio of Yanis Amani, Computer Science student majoring in Software Engineering. Systems programming, Rust, TypeScript, and reliable software.",
-	fr: "Portfolio officiel de Yanis Amani, étudiant en informatique, spécialisation génie logiciel. Programmation système, Rust, TypeScript et logiciels fiables.",
+	en: "Official portfolio of Yanis Amani, Computer Science student majoring in Software Engineering. Web and mobile apps, backends, Rust, TypeScript, and Python.",
+	fr: "Portfolio officiel de Yanis Amani, étudiant en informatique, spécialisation génie logiciel. Apps web et mobiles, backends, Rust, TypeScript et Python.",
 };
 
 const {
@@ -45,19 +46,11 @@ const {
 const siteUrl = Astro.site!.origin;
 
 const currentPath = routePath(Astro.url.pathname);
+const indexableRoot = currentPath === "/" || currentPath === "/fr";
 
-// Default-deny indexing: the index roots are indexable, other pages opt in.
-// This matches / and /fr plus trailing-slash aliases, and excludes every
-// nested route (/projects/*) — including renamed locale prefixes
-// (e.g. /de) and future pages, which stay noindex unless they opt in.
-const indexRoot = currentPath;
-const indexableRoot = indexRoot === "/" || indexRoot === "/fr";
-
-// An explicit noindex always wins; otherwise the index root or a page-level
-// `index` opt-in is required.
+// An explicit noindex always wins; otherwise the index root or a page-level `index` opt-in is required.
 const robots = !noindex && (indexableRoot || index) ? "index, follow" : "noindex, follow";
 
-// Per-page canonical URL: strip trailing slash to match internal link format
 const canonicalPath = canonical !== undefined ? canonical : currentPath;
 const pageUrl = new URL(canonicalPath, siteUrl);
 
@@ -68,8 +61,16 @@ const enUrl = new URL(enPath, siteUrl);
 const frUrl = new URL(frPath, siteUrl);
 
 const footer = {
-	en: { line: "Build software that doesn't break.", skip: "Skip to content" },
-	fr: { line: "Construire des logiciels qui ne cassent pas.", skip: "Aller au contenu" },
+	en: {
+		line: "Software built to last, from mobile apps to backends.",
+		place: "Neuchâtel, CH",
+		skip: "Skip to content",
+	},
+	fr: {
+		line: "Des logiciels pensés pour durer, des apps mobiles aux backends.",
+		place: "Neuchâtel, CH",
+		skip: "Aller au contenu",
+	},
 }[lang];
 
 // JSON-LD structured data
@@ -81,7 +82,6 @@ const person = {
 	familyName: "Amani",
 	alternateName: "DevYatsu",
 	jobTitle: "Computer Science Student",
-	// alumniOf would claim a finished degree; affiliation fits a current student.
 	affiliation: {
 		"@type": "CollegeOrUniversity",
 		name: "HE-Arc",
@@ -93,13 +93,14 @@ const person = {
 		addressCountry: "CH",
 	},
 	knowsAbout: [
+		"Web development",
+		"Mobile applications",
+		"Backend architecture",
+		"Databases",
 		"Rust",
 		"TypeScript",
-		"Systems programming",
-		"Compilers",
-		"JavaScript engines",
-		"Just-in-time compilation",
-		"Emulation",
+		"Python",
+		"React Native",
 		"Software engineering",
 	],
 	memberOf: {
@@ -108,14 +109,13 @@ const person = {
 		url: "https://github.com/wie-project",
 	},
 	url: siteUrl,
-	email: "yanis.amani@icloud.com",
+	email: "amani.yanis@outlook.com",
 	sameAs: [
 		"https://www.linkedin.com/in/yanis-amani",
 		"https://github.com/DevYatsu",
 	],
 };
 
-// Homepages are the profile pages Google should attach to the person entity.
 const identitySchema = indexableRoot
 	? {
 		"@context": "https://schema.org",
@@ -138,20 +138,18 @@ const websiteSchema = {
 	author: { "@id": `${siteUrl}/#person` },
 };
 
-// Links each repository to the person entity, which separates the name from namesakes.
-// The contributor/author split keeps WIE's co-developer credit accurate.
 const worksSchema = indexableRoot ? {
 	"@context": "https://schema.org",
 	"@type": "ItemList",
-	itemListElement: projects.filter((p) => p.link.url.includes("github.com")).map((p, index) => ({
+	itemListElement: works.filter((w) => w.link.url.includes("github.com")).map((w, index) => ({
 		"@type": "ListItem",
 		position: index + 1,
 		item: {
 			"@type": "SoftwareSourceCode",
-			name: p.name,
-			description: p.description[lang],
-			codeRepository: p.link.url,
-			[p.role ? "contributor" : "author"]: { "@id": `${siteUrl}/#person` },
+			name: w.name,
+			description: w.description[lang],
+			codeRepository: w.link.url,
+			[w.role ? "contributor" : "author"]: { "@id": `${siteUrl}/#person` },
 		},
 	})),
 } : null;
@@ -178,8 +176,7 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="theme-color" content="#f0f5ff" media="(prefers-color-scheme: light)" />
-		<meta name="theme-color" content="#0a0d13" media="(prefers-color-scheme: dark)" />
+		<meta name="theme-color" content="#ffffff" />
 
 		<link rel="canonical" href={pageUrl} />
 
@@ -191,7 +188,6 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 			</>
 		)}
 
-		{/* Homepages and opted-in case studies index; every other route opts out. */}
 		<meta name="robots" content={robots} />
 
 		<meta property="og:type" content="website" />
@@ -203,7 +199,7 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 		<meta property="og:image:type" content="image/png" />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="Yanis Amani. From the pixel to the register" />
+		<meta property="og:image:alt" content="Yanis Amani — Computer Science Student, Neuchâtel" />
 		<meta property="og:locale" content={lang === "fr" ? "fr_CH" : "en_GB"} />
 		<meta property="og:locale:alternate" content={lang === "fr" ? "en_GB" : "fr_CH"} />
 
@@ -239,65 +235,19 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 				<slot />
 			</main>
 
-			<footer class="foot-stmt">
-				<p class="foot-stmt__line">{footer.line}</p>
-				<div class="foot-stmt__meta">
-					<span class="foot-stmt__copy">&copy; {new Date().getFullYear()} Yanis Amani</span>
-					<div class="foot-stmt__links">
-						<a href="https://github.com/DevYatsu" target="_blank" rel="me noopener noreferrer" class="foot-stmt__link">GitHub</a>
-						<a href="https://linkedin.com/in/yanis-amani" target="_blank" rel="me noopener noreferrer" class="foot-stmt__link">LinkedIn</a>
+			<footer class="foot">
+				<div class="container">
+					<p class="foot__line">{footer.line}</p>
+					<div class="foot__meta">
+						<span>&copy; {new Date().getFullYear()} Yanis Amani · {footer.place}</span>
+						<div class="foot__links">
+							<a href="https://github.com/DevYatsu" target="_blank" rel="me noopener noreferrer">GitHub</a>
+							<a href="https://linkedin.com/in/yanis-amani" target="_blank" rel="me noopener noreferrer">LinkedIn</a>
+						</div>
 					</div>
 				</div>
 			</footer>
 		</div>
-
-		<script is:inline data-astro-rerun>
-			// Theme: match stored/browser preference before paint
-			(function() {
-				var stored = localStorage.getItem('theme');
-				var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-				if (stored === 'dark' || (!stored && prefersDark)) {
-					document.documentElement.setAttribute('data-theme', 'dark');
-				} else if (stored === 'light') {
-					document.documentElement.setAttribute('data-theme', 'light');
-				}
-			})();
-		</script>
-
-		<script>
-			// Theme toggle handler
-			document.addEventListener('astro:page-load', () => {
-				const btn = document.getElementById('theme-toggle');
-				const html = document.documentElement;
-
-				const updateIcon = () => {
-					const isDark = html.getAttribute('data-theme') === 'dark';
-					btn?.classList.toggle('dark', isDark);
-					btn?.setAttribute('aria-pressed', String(isDark));
-				};
-
-				btn?.addEventListener('click', () => {
-					const isDark = html.getAttribute('data-theme') === 'dark';
-					if (isDark) {
-						html.setAttribute('data-theme', 'light');
-						localStorage.setItem('theme', 'light');
-					} else {
-						html.setAttribute('data-theme', 'dark');
-						localStorage.setItem('theme', 'dark');
-					}
-					updateIcon();
-				});
-
-				window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-					if (!localStorage.getItem('theme')) {
-						html.setAttribute('data-theme', e.matches ? 'dark' : 'light');
-						updateIcon();
-					}
-				});
-
-				updateIcon();
-			});
-		</script>
 
 		<script>
 			// Scroll-triggered reveal animations
@@ -305,11 +255,11 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 				const observer = new IntersectionObserver((ents) => {
 					ents.forEach(e => {
 						if (e.isIntersecting) {
-							(e.target).classList.add('visible');
+							e.target.classList.add('visible');
 							observer.unobserve(e.target);
 						}
 					});
-				}, { threshold: 0.1 });
+				}, { threshold: 0.08 });
 
 				document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el));
 			});
@@ -335,64 +285,42 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 				}
 
 				function initMermaid() {
-					const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-					const paper = isDark ? '#0a0d13' : '#f0f5ff';
-					const paper2 = isDark ? '#13161d' : '#e6ebf6';
-					const ink2 = isDark ? '#95989f' : '#3f4348';
-					const rule = isDark ? '#21242b' : '#ccd1da';
-					const accent = isDark ? '#348ff9' : '#026fd7';
-					const muted = isDark ? '#8b8f97' : '#5a5e63';
-
 					mermaid.initialize({
 						startOnLoad: false,
 						theme: 'base',
 						themeVariables: {
-							primaryColor: accent,
-							primaryTextColor: isDark ? '#0f121c' : '#f2f4f7',
-							primaryBorderColor: accent,
-							lineColor: muted,
-							secondaryColor: paper2,
-							tertiaryColor: paper,
+							primaryColor: '#222222',
+							primaryTextColor: '#ffffff',
+							primaryBorderColor: '#222222',
+							lineColor: '#6a6a6a',
+							secondaryColor: '#fdf5e9',
+							tertiaryColor: '#ffffff',
 							fontFamily: 'ui-sans-serif, system-ui, sans-serif',
 							fontSize: '14px',
-							background: paper,
-							mainBkg: paper2,
-							nodeBorder: rule,
-							clusterBkg: paper,
-							clusterBorder: rule,
-							titleColor: isDark ? '#eef0f4' : '#141b2c',
-							edgeLabelBackground: paper2,
-							nodeTextColor: ink2,
+							background: '#ffffff',
+							mainBkg: '#ffffff',
+							nodeBorder: '#dddddd',
+							clusterBkg: '#f7f7f7',
+							clusterBorder: '#dddddd',
+							titleColor: '#222222',
+							edgeLabelBackground: '#fdf5e9',
+							nodeTextColor: '#222222',
 						},
 					});
-					document.querySelectorAll('.mermaid').forEach(el => {
-						// Stash the diagram source before the SVG replaces it,
-						// so theme-toggle re-renders still have the source text.
+					document.querySelectorAll('.mermaid').forEach(function(el) {
 						if (!el.dataset.src) el.dataset.src = el.textContent.trim();
 						mermaid.render(el.id || 'mermaid-' + Math.random().toString(36).slice(2), el.dataset.src)
-							.then(({ svg }) => {
-								el.innerHTML = svg;
-							});
+							.then(function(res) { el.innerHTML = res.svg; });
 					});
 				}
 
 				function renderIfPresent() {
 					if (!document.querySelector('.mermaid')) return;
-					// Wait for webfonts: Mermaid sizes node boxes from measured
-					// text, so rendering with fallback metrics clips the labels.
 					var fonts = document.fonts ? document.fonts.ready : Promise.resolve();
 					Promise.all([loadMermaid(), fonts]).then(initMermaid).catch(function() {});
 				}
 
 				document.addEventListener('astro:page-load', renderIfPresent);
-
-				// Re-render on theme toggle
-				const themeObserver = new MutationObserver(() => {
-					if (typeof mermaid !== 'undefined' && document.querySelector('.mermaid[data-src]')) {
-						initMermaid();
-					}
-				});
-				themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 			})();
 		</script>
 	</body>
@@ -407,66 +335,57 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 
 	.main-content {
 		flex: 1;
-		padding-top: 0;
 	}
 
-	/* ── Footer (Ft5 Statement) ── */
-	.foot-stmt {
-		padding: var(--space-2xl) var(--space-md) var(--space-xl);
-		max-width: 72rem;
-		margin: 0 auto;
+	.foot {
+		padding-block: var(--space-xl) var(--space-lg);
 		border-top: 1px solid var(--color-rule);
+		background: var(--color-paper-2);
 	}
 
-	@media (min-width: 768px) {
-		.foot-stmt {
-			padding-left: var(--space-xl);
-			padding-right: var(--space-xl);
-		}
-	}
-
-	.foot-stmt__line {
-		font-family: var(--font-display);
-		font-size: clamp(1.5rem, 4vw, 2.75rem);
+	.foot__line {
+		font-family: var(--font-body);
 		font-weight: 600;
-		line-height: 1.05;
+		font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+		line-height: 1.3;
 		letter-spacing: -0.02em;
-		max-width: 28ch;
+		max-width: 36ch;
 		margin: 0 0 var(--space-lg);
 		color: var(--color-ink);
 	}
 
-	.foot-stmt__meta {
+	.foot__meta {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-sm);
-		padding-top: var(--space-md);
+		gap: var(--space-xs);
+		padding-top: var(--space-sm);
 		border-top: 1px solid var(--color-rule);
-		font-size: var(--text-sm);
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
 		color: var(--color-muted);
-		font-family: var(--font-body);
 	}
 
 	@media (min-width: 768px) {
-		.foot-stmt__meta {
+		.foot__meta {
 			flex-direction: row;
 			justify-content: space-between;
 			align-items: center;
 		}
 	}
 
-	.foot-stmt__links {
+	.foot__links {
 		display: flex;
 		gap: var(--space-md);
 	}
 
-	.foot-stmt__link {
-		color: var(--color-muted);
+	.foot__links a {
+		color: var(--color-ink);
 		text-decoration: none;
-		transition: color var(--dur-short) var(--ease-out);
 	}
 
-	.foot-stmt__link:hover {
-		color: var(--color-accent);
+	.foot__links a:hover {
+		color: var(--color-accent-deep);
 	}
 </style>

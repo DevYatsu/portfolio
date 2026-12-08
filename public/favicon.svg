@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#0f172a" rx="8"/>
-  <rect x="10" y="13" width="28" height="10" fill="#f1f5f9"/>
-  <rect x="18" y="27" width="28" height="10" fill="#f1f5f9"/>
-  <rect x="26" y="41" width="28" height="10" fill="#3b82f6"/>
+  <rect width="64" height="64" rx="14" fill="#f3c98d"/>
+  <!-- Bold geometric Y -->
+  <path d="M9 14h8l5 15 5-15h8L25 38v12h-7V38L9 14z" fill="#222222"/>
+  <!-- Bold geometric A -->
+  <path d="M40 14h7l9 36h-7.5l-1.5-7h-7l-1.5 7H31l9-36zm3.5 11.5-2.2 11.5h4.4l-2.2-11.5z" fill="#222222"/>
+  <!-- Warm burnt-orange period mark -->
+  <circle cx="55.5" cy="46" r="4.5" fill="#c85a11"/>
 </svg>

@@ -9,8 +9,18 @@ interface Props {
 const { lang = "en" } = Astro.props;
 
 const t = {
-	en: { projects: "Projects", stack: "Stack", about: "About", contact: "Contact", switchLang: "Voir en français", theme: "Toggle theme" },
-	fr: { projects: "Projets", stack: "Outils", about: "À propos", contact: "Contact", switchLang: "View in English", theme: "Changer de thème" },
+	en: {
+		works: "Works",
+		record: "Record",
+		contact: "Contact",
+		switchLang: "Voir en français",
+	},
+	fr: {
+		works: "Travaux",
+		record: "Fiche",
+		contact: "Contact",
+		switchLang: "View in English",
+	},
 }[lang];
 
 const home = lang === "fr" ? "/fr" : "/";
@@ -30,35 +40,17 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 <header class="nav">
 	<div class="nav__inner">
 		<a href={home} class="nav__brand" aria-label={lang === "fr" ? "Yanis Amani, accueil" : "Yanis Amani, home"}>
-				<svg class="nav__mark" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-					<rect x="1" y="2" width="11" height="4" fill="currentColor"/>
-					<rect x="5" y="8" width="11" height="4" fill="currentColor"/>
-					<rect x="9" y="14" width="10" height="4" fill="var(--color-accent)"/>
-				</svg>
-				<span>Yanis Amani</span>
-			</a>
+			<span class="nav__mark" aria-hidden="true">YA<span class="nav__mark-dot">.</span></span>
+			<span class="nav__name">Yanis Amani</span>
+		</a>
 
-		<nav class="nav__center">
-			<a href={`${home}#projects`} class="nav__link">{t.projects}</a>
-			<a href={`${home}#skills`} class="nav__link">{t.stack}</a>
-			<a href={`${home}#about`} class="nav__link">{t.about}</a>
+		<nav class="nav__center" aria-label={lang === "fr" ? "Navigation principale" : "Primary navigation"}>
+			<a href={`${home}#works`} class="nav__link">{t.works}</a>
+			<a href={`${home}#about`} class="nav__link">{t.record}</a>
 			<a href={`${home}#contact`} class="nav__link">{t.contact}</a>
 		</nav>
 
 		<div class="nav__right">
-			<button class="nav__theme" id="theme-toggle" aria-label={t.theme} aria-pressed="false">
-				<span class="theme-icon-light" aria-hidden="true">
-					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-						<circle cx="12" cy="12" r="4"/>
-						<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
-					</svg>
-				</span>
-				<span class="theme-icon-dark" aria-hidden="true">
-					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-						<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-					</svg>
-				</span>
-			</button>
 			<a
 				class="nav__lang"
 				href={altPath}
@@ -67,7 +59,7 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 			>{altLabel}</a>
 			<button id="mob-btn" class="mob-btn" aria-label="Toggle menu" aria-expanded="false">
 				<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+					<path stroke-linecap="square" stroke-width="2" d="M3 7h18M3 12h18M3 17h18"/>
 				</svg>
 			</button>
 		</div>
@@ -75,16 +67,9 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 
 	<div id="mob-menu" class="mob-menu hidden">
 		<div class="container">
-			<a href={`${home}#projects`} class="mob-link">{t.projects}</a>
-			<a href={`${home}#skills`} class="mob-link">{t.stack}</a>
-			<a href={`${home}#about`} class="mob-link">{t.about}</a>
+			<a href={`${home}#works`} class="mob-link">{t.works}</a>
+			<a href={`${home}#about`} class="mob-link">{t.record}</a>
 			<a href={`${home}#contact`} class="mob-link">{t.contact}</a>
-			<hr class="mob-rule">
-			<a
-				class="mob-lang"
-				href={altPath}
-				onclick={`localStorage.setItem('lang','${altLang}')`}
-			>{lang === "fr" ? "English" : "Français"}</a>
 		</div>
 	</div>
 </header>
@@ -93,9 +78,6 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 	const scrollBehavior = () =>
 		window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
-	// window-level listeners register once at module scope;
-	// astro:page-load fires on every ClientRouter navigation and would
-	// otherwise stack a new copy of each listener per navigation.
 	let ticking = false;
 	window.addEventListener('scroll', () => {
 		if (ticking) return;
@@ -106,21 +88,20 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 		});
 	});
 
-	const normalize = (p) => p.replace(/\/$/, '') || '/';
+	const normalize = (p: string) => p.replace(/\/$/, '') || '/';
 
 	document.addEventListener('astro:page-load', () => {
 		document.querySelector('.nav')?.classList.toggle('is-scrolled', window.scrollY > 24);
 
-		// Mobile menu
 		const btn = document.getElementById('mob-btn');
 		const menu = document.getElementById('mob-menu');
 		if (!btn || !menu) return;
 
-		const iconClosed = '<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>';
-		const iconOpen = '<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>';
+		const iconClosed = '<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-width="2" d="M3 7h18M3 12h18M3 17h18"/></svg>';
+		const iconOpen = '<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>';
 
 		let open = false;
-		const setOpen = (next) => {
+		const setOpen = (next: boolean) => {
 			open = next;
 			menu.classList.toggle('hidden', !open);
 			btn.setAttribute('aria-expanded', String(open));
@@ -132,7 +113,6 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 
 		const header = btn.closest('header');
 
-		// Escape closes the menu and returns focus to the toggle
 		header?.addEventListener('keydown', (e) => {
 			if (e.key === 'Escape' && open) {
 				setOpen(false);
@@ -140,9 +120,8 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 			}
 		});
 
-		// Same-page hash links scroll with a fixed-nav offset
 		header?.addEventListener('click', (e) => {
-			const link = e.target.closest('a');
+			const link = (e.target as HTMLElement | null)?.closest('a');
 			if (!link || !link.hash) return;
 			const url = new URL(link.href);
 			if (normalize(url.pathname) !== normalize(location.pathname)) return;
@@ -150,17 +129,16 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 			if (!el) return;
 			e.preventDefault();
 			history.replaceState(null, '', url.pathname + url.hash);
-			const top = el.getBoundingClientRect().top + window.scrollY - 80;
+			const top = el.getBoundingClientRect().top + window.scrollY - 72;
 			window.scrollTo({ top, behavior: scrollBehavior() });
 			if (open) setOpen(false);
 		});
 
-		// Reload hash scroll
 		if (window.location.hash) {
 			const el = document.getElementById(window.location.hash.substring(1));
 			if (el) {
 				requestAnimationFrame(() => {
-					const top = el.getBoundingClientRect().top + window.scrollY - 80;
+					const top = el.getBoundingClientRect().top + window.scrollY - 72;
 					window.scrollTo({ top, behavior: scrollBehavior() });
 				});
 			}
@@ -169,20 +147,23 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 </script>
 
 <style>
-	/* ═══ N1b Canonical SaaS Nav ═══ */
 	.nav {
 		position: fixed;
 		inset: 0 0 auto;
 		z-index: 500;
 		height: 64px;
-		background: transparent;
+		background: color-mix(in srgb, var(--color-paper) 92%, transparent);
+		backdrop-filter: blur(12px);
+		border-bottom: 1px solid var(--color-rule-2);
 		transition: background var(--dur-short) var(--ease-out),
-		            border-color var(--dur-short) var(--ease-out);
+		            border-color var(--dur-short) var(--ease-out),
+		            box-shadow var(--dur-short) var(--ease-out);
 	}
 
 	.nav.is-scrolled {
-		background: var(--color-paper-2);
-		border-bottom: 1px solid var(--color-rule);
+		background: var(--color-paper);
+		border-bottom-color: var(--color-rule);
+		box-shadow: var(--shadow-sm);
 	}
 
 	.nav__inner {
@@ -193,6 +174,7 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: var(--space-md);
 	}
 
 	@media (min-width: 768px) {
@@ -202,28 +184,49 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 	}
 
 	.nav__brand {
-		font-family: var(--font-display);
-		font-weight: 700;
-		font-size: 1rem;
-		letter-spacing: -0.02em;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
 		color: var(--color-ink);
 		text-decoration: none;
-		display: flex;
-		align-items: center;
-		gap: 0.1em;
+	}
+
+	.nav__mark {
+		font-family: var(--font-display);
+		font-weight: 800;
+		font-size: 1.45rem;
+		line-height: 1;
+		letter-spacing: 0.01em;
+		background: var(--color-warm-brand);
+		color: var(--color-ink);
+		padding: 0.2rem 0.45rem 0.15rem;
+		border-radius: var(--radius-sm);
+	}
+
+	.nav__mark-dot {
+		color: var(--color-accent-deep);
+	}
+
+	.nav__name {
+		font-family: var(--font-body);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		color: var(--color-ink);
 	}
 
 	.nav__center {
 		display: flex;
+		align-items: center;
 		gap: var(--space-2xs);
 	}
 
 	.nav__link {
 		font-family: var(--font-body);
 		font-size: var(--text-sm);
+		font-weight: 500;
 		color: var(--color-ink-2);
 		text-decoration: none;
-		padding: 0.35rem 0.65rem;
+		padding: 0.45rem 0.85rem;
 		border-radius: var(--radius-pill);
 		white-space: nowrap;
 		transition: color var(--dur-short) var(--ease-out),
@@ -231,11 +234,14 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 	}
 
 	.nav__link:hover {
-		color: var(--color-accent);
-		background: color-mix(in srgb, var(--color-accent) 6%, transparent);
+		color: var(--color-ink);
+		background: var(--color-paper-2);
 	}
 
-	.nav__link:focus-visible {
+	.nav__link:focus-visible,
+	.nav__lang:focus-visible,
+	.mob-btn:focus-visible,
+	.nav__brand:focus-visible {
 		outline: 2px solid var(--color-focus);
 		outline-offset: 2px;
 	}
@@ -243,62 +249,38 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 	.nav__right {
 		display: flex;
 		align-items: center;
-		gap: var(--space-2xs);
-	}
-
-	.nav__theme,
-	.nav__lang {
-		background: none;
-		border: none;
-		padding: 0.35rem 0.5rem;
-		border-radius: var(--radius-pill);
-		color: var(--color-muted);
-		cursor: pointer;
-		font-size: var(--text-sm);
-		font-family: var(--font-body);
-		text-decoration: none;
-		transition: color var(--dur-short) var(--ease-out);
-	}
-
-	.nav__theme:hover,
-	.nav__lang:hover {
-		color: var(--color-accent);
-	}
-
-	.nav__theme:focus-visible,
-	.nav__lang:focus-visible,
-	.mob-btn:focus-visible {
-		outline: 2px solid var(--color-focus);
-		outline-offset: 2px;
-	}
-
-	.nav__theme .theme-icon-dark {
-		opacity: 0.35;
-		transition: opacity var(--dur-short) var(--ease-out);
-	}
-
-	.nav__theme.dark .theme-icon-dark {
-		opacity: 1;
-		color: var(--color-accent);
-	}
-
-	.nav__theme.dark .theme-icon-light {
-		opacity: 0.35;
+		gap: var(--space-xs);
 	}
 
 	.nav__lang {
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
+		font-family: var(--font-mono);
 		font-size: var(--text-xs);
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--color-ink);
+		text-decoration: none;
+		padding: 0.35rem 0.7rem;
+		border: 1px solid var(--color-rule);
+		border-radius: var(--radius-pill);
+		transition: background var(--dur-short) var(--ease-out),
+		            border-color var(--dur-short) var(--ease-out),
+		            color var(--dur-short) var(--ease-out);
 	}
 
-	/* ── Mobile ── */
+	.nav__lang:hover {
+		background: var(--color-warm);
+		border-color: var(--color-warm-brand);
+		color: var(--color-accent-deep);
+	}
+
 	.mob-btn {
 		display: none;
-		background: none;
-		border: none;
-		padding: 0.375rem;
-		color: var(--color-ink-2);
+		background: var(--color-paper);
+		border: 1px solid var(--color-rule);
+		border-radius: var(--radius-sm);
+		padding: 0.35rem;
+		color: var(--color-ink);
 		cursor: pointer;
 		touch-action: manipulation;
 	}
@@ -308,13 +290,11 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 			height: 56px;
 		}
 
-		.nav__center {
+		.nav__name {
 			display: none;
 		}
 
-		/* Keep the theme toggle reachable on mobile; language switch
-		   lives in the mobile menu. */
-		.nav__lang {
+		.nav__center {
 			display: none;
 		}
 
@@ -329,54 +309,34 @@ const altLabel = lang === "fr" ? "EN" : "FR";
 
 	.mob-menu {
 		position: fixed;
-		top: 64px;
+		top: 56px;
 		left: 0;
 		right: 0;
 		z-index: 500;
-		background: var(--color-paper-2);
+		background: var(--color-paper);
 		border-bottom: 1px solid var(--color-rule);
-	}
-
-	@media (max-width: 767px) {
-		.mob-menu {
-			top: 56px;
-		}
+		box-shadow: var(--shadow-md);
+		padding-block: var(--space-sm);
 	}
 
 	.mob-link {
 		display: block;
 		font-family: var(--font-display);
-		font-size: 1.25rem;
-		padding: var(--space-sm) var(--space-md);
+		font-weight: 800;
+		font-size: 2.25rem;
+		text-transform: uppercase;
+		line-height: 1.05;
+		padding: var(--space-2xs) 0;
 		color: var(--color-ink);
 		text-decoration: none;
-		transition: color var(--dur-short) var(--ease-out);
+		border-bottom: 1px solid var(--color-rule);
+	}
+
+	.mob-link:last-child {
+		border-bottom: none;
 	}
 
 	.mob-link:hover {
 		color: var(--color-accent);
-	}
-
-	.mob-rule {
-		border: none;
-		height: 1px;
-		background: var(--color-rule);
-		margin: var(--space-xs) var(--space-md);
-	}
-
-	.mob-lang {
-		display: block;
-		font-family: var(--font-body);
-		font-size: var(--text-sm);
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		color: var(--color-accent);
-		background: none;
-		border: none;
-		padding: var(--space-sm) var(--space-md);
-		cursor: pointer;
-		text-align: left;
-		text-decoration: none;
-		transition: color var(--dur-short) var(--ease-out);
 	}
 </style>
