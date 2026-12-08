@@ -3,51 +3,75 @@ import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout
-  title="404 // Page Not Found · Yanis Amani"
+  title="404 · Page Not Found · Yanis Amani"
   description="The page you requested was not found. Return to Yanis Amani's portfolio."
   noindex={true}
   alternates={false}
 >
-  <!-- One 404.html serves every missed path in both locales, so this page
-       keeps a client-toggled dual DOM (the only page that still does). -->
-  <section data-lang="en">
-    <section class="error-page" data-animate>
-      <div class="error-card">
-        <span class="error-code">404</span>
-        <h1 class="error-title">
-          Page not<br/>
-          <span class="error-accent">found.</span>
-        </h1>
-        <p class="error-desc">
-          Either the link is broken or I moved things around. Sorry about that.
-          Head back to the homepage and you'll find what you need.
-        </p>
-        <a href="/" class="btn-primary">Back to Home</a>
+  <section class="lost">
+    <div class="container">
+      <div class="lost__bar">
+        <span>404</span>
+        <span class="lost__path" id="lost-path">/unknown</span>
+        <span>0x00000404 · UNMAPPED</span>
       </div>
-    </section>
-  </section>
 
-  <section data-lang="fr">
-    <section class="error-page" data-animate>
-      <div class="error-card">
-        <span class="error-code">404</span>
-        <div class="error-title" role="presentation">
-          Page<br/>
-          <span class="error-accent">introuvable.</span>
+      <div class="lost__grid">
+        <figure class="lost__frame">
+          <div class="lost__portrait-wrap" id="portrait-trigger" role="button" tabindex="0" aria-label="Pixelated portrait of Yanis Amani — click to enhance">
+            <canvas id="portrait-canvas" class="lost__canvas" width="264" height="264" aria-hidden="true"></canvas>
+            <img
+              id="portrait-img"
+              src="/404-yanis.png"
+              alt="Pixelated portrait of Yanis Amani"
+              width="264"
+              height="264"
+              class="lost__img"
+            />
+            <span class="lost__stamp" id="portrait-stamp">44 × 44 PX</span>
+          </div>
+          <div class="lost__controls">
+            <button type="button" class="lost__enhance" id="enhance-btn">
+              <span data-lang="en">Enhance resolution</span>
+              <span data-lang="fr">Améliorer la résolution</span>
+            </button>
+            <span class="lost__quip" id="portrait-quip" aria-live="polite"></span>
+          </div>
+        </figure>
+
+        <div class="lost__copy">
+          <div data-lang="en">
+            <h1 class="lost__code">404<span class="lost__dot">.</span></h1>
+            <p class="lost__headline">Even I don't know where this page went.</p>
+            <p class="lost__desc">
+              Either the link is broken, you typed a creative URL, or I deleted an old side project
+              that didn't deserve to stay.
+            </p>
+            <div class="lost__actions">
+              <a href="/" class="btn-primary">Back to index</a>
+              <a href="/#works" class="btn-ghost">See the works</a>
+            </div>
+          </div>
+
+          <div data-lang="fr">
+            <div class="lost__code" role="heading" aria-level="1">404<span class="lost__dot">.</span></div>
+            <p class="lost__headline">Même moi je ne sais pas où cette page est passée.</p>
+            <p class="lost__desc">
+              Soit le lien est cassé, soit vous avez tenté une URL créative, soit j'ai supprimé
+              un vieux projet qui ne méritait plus d'être là.
+            </p>
+            <div class="lost__actions">
+              <a href="/fr" class="btn-primary">Retour à l'index</a>
+              <a href="/fr#works" class="btn-ghost">Voir les travaux</a>
+            </div>
+          </div>
         </div>
-        <p class="error-desc">
-          Soit le lien est cassé, soit j'ai déplacé des choses. Désolé.
-          Retournez à l'accueil et vous trouverez ce qu'il vous faut.
-        </p>
-        <a href="/fr" class="btn-primary">Retour à l'accueil</a>
       </div>
-    </section>
+    </div>
   </section>
 </Layout>
 
 <script is:inline data-astro-rerun>
-  // Show the visitor's language: URL prefix first, then stored choice,
-  // then browser language.
   (function() {
     var fromPath = location.pathname === '/fr' || location.pathname.startsWith('/fr/');
     var stored = localStorage.getItem('lang');
@@ -57,53 +81,275 @@ import Layout from "../layouts/Layout.astro";
       document.documentElement.setAttribute('data-lang', 'fr');
       document.documentElement.lang = 'fr';
     }
+
+    var pathEl = document.getElementById('lost-path');
+    if (pathEl && location.pathname) {
+      pathEl.textContent = location.pathname;
+    }
+
+    var img = document.getElementById('portrait-img');
+    var canvas = document.getElementById('portrait-canvas');
+    var btn = document.getElementById('enhance-btn');
+    var trigger = document.getElementById('portrait-trigger');
+    var stamp = document.getElementById('portrait-stamp');
+    var quip = document.getElementById('portrait-quip');
+    if (!img || !canvas || !btn || !trigger) return;
+
+    var isFr = lang === 'fr';
+    var steps = [
+      { res: 44, en: '44 × 44 px · authentic low-res', fr: '44 × 44 px · basse résolution certifiée' },
+      { res: 24, en: 'Enhancing... wait, wrong direction.', fr: 'Amélioration... ah, mauvais sens.' },
+      { res: 14, en: 'CSI lied to you.', fr: 'Les Experts vous ont menti.' },
+      { res: 8,  en: '8 × 8 px · modern art.', fr: '8 × 8 px · art contemporain.' },
+      { res: 4,  en: '4 × 4 px · basically a favicon now.', fr: '4 × 4 px · presque un favicon.' },
+      { res: 44, en: 'Fine, back to 44 × 44. Still no page here.', fr: 'Bon, retour à 44 × 44. Toujours pas de page ici.' },
+    ];
+
+    var idx = 0;
+    var ctx = canvas.getContext('2d');
+    var off = document.createElement('canvas');
+    var offCtx = off.getContext('2d');
+
+    function drawPixelated(res) {
+      if (!ctx || !offCtx || !img.complete || img.naturalWidth === 0) return;
+      off.width = res;
+      off.height = res;
+      offCtx.imageSmoothingEnabled = false;
+      offCtx.clearRect(0, 0, res, res);
+      offCtx.drawImage(img, 0, 0, res, res);
+
+      ctx.imageSmoothingEnabled = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(off, 0, 0, res, res, 0, 0, canvas.width, canvas.height);
+
+      canvas.classList.add('is-active');
+      img.classList.add('is-hidden');
+    }
+
+    function stepEnhance() {
+      idx = (idx + 1) % steps.length;
+      var s = steps[idx];
+      drawPixelated(s.res);
+      if (stamp) stamp.textContent = s.res + ' × ' + s.res + ' PX';
+      if (quip) quip.textContent = isFr ? s.fr : s.en;
+      trigger.classList.remove('is-glitch');
+      void trigger.offsetWidth;
+      trigger.classList.add('is-glitch');
+    }
+
+    if (img.complete) {
+      drawPixelated(44);
+    } else {
+      img.addEventListener('load', function() { drawPixelated(44); });
+    }
+
+    btn.addEventListener('click', stepEnhance);
+    trigger.addEventListener('click', stepEnhance);
+    trigger.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        stepEnhance();
+      }
+    });
   })();
 </script>
 
 <style>
-.error-page {
-  min-height: 80vh;
+.lost {
+  min-height: calc(100svh - 140px);
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
-  padding: var(--space-2xl) var(--space-md);
-  text-align: center;
+  padding-block: calc(64px + var(--space-xl)) var(--space-2xl);
 }
 
-.error-card {
-  max-width: 28rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-lg);
+.lost > .container {
+  width: 100%;
 }
 
-.error-code {
+.lost__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-md);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--color-muted);
-  letter-spacing: 0.1em;
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-rule);
+  margin-bottom: var(--space-xl);
 }
 
-.error-title {
-  font-family: var(--font-display);
-  font-size: var(--text-display);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 0.92;
+.lost__path {
+  color: var(--color-accent-deep);
+  text-transform: none;
+  overflow-wrap: anywhere;
 }
 
-.error-accent {
-  color: var(--color-accent);
-  font-style: normal;
+.lost__grid {
+  display: grid;
+  gap: var(--space-xl);
+  align-items: start;
 }
 
-.error-desc {
-  font-size: var(--text-base);
-  color: var(--color-muted);
-  line-height: 1.6;
-  max-width: 24rem;
+@media (min-width: 820px) {
+  .lost__grid {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+}
+
+.lost__frame {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  max-width: 18rem;
+}
+
+.lost__portrait-wrap {
+  position: relative;
+  width: 264px;
+  height: 264px;
+  border: 2px solid var(--color-warm-brand);
+  border-radius: var(--radius-lg);
+  background: var(--color-warm-brand);
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+}
+
+.lost__portrait-wrap:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(200, 90, 17, 0.18);
+}
+
+.lost__portrait-wrap:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.lost__portrait-wrap.is-glitch {
+  animation: pixel-shake 200ms steps(2) 1;
+}
+
+@keyframes pixel-shake {
+  0% { transform: translate(3px, -2px); }
+  50% { transform: translate(-3px, 2px); }
+  100% { transform: translate(0, 0); }
+}
+
+.lost__img,
+.lost__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.lost__canvas {
+  display: none;
+}
+
+.lost__canvas.is-active {
+  display: block;
+}
+
+.lost__img.is-hidden {
+  display: none;
+}
+
+.lost__stamp {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  padding: 0.25rem 0.5rem;
+}
+
+.lost__controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+  margin-top: var(--space-2xs);
+}
+
+.lost__enhance {
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.85rem;
   font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background var(--dur-short) var(--ease-out),
+              border-color var(--dur-short) var(--ease-out),
+              color var(--dur-short) var(--ease-out);
+}
+
+.lost__enhance:hover {
+  background: var(--color-warm);
+  border-color: var(--color-warm-brand);
+  color: var(--color-accent-deep);
+}
+
+.lost__enhance:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.lost__quip {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-accent-deep);
+  min-height: 1.2em;
+}
+
+.lost__code {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(5.5rem, 18vw, 12rem);
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+  margin-bottom: var(--space-md);
+}
+
+.lost__dot {
+  color: var(--color-accent);
+}
+
+.lost__headline {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+  max-width: 28ch;
+  margin-bottom: var(--space-md);
+}
+
+.lost__desc {
+  color: var(--color-ink-2);
+  line-height: 1.65;
+  max-width: 34rem;
+  margin-bottom: var(--space-lg);
+}
+
+.lost__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 </style>
