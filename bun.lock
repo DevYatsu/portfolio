@@ -6,7 +6,9 @@
       "name": "yanis-amani-portfolio",
       "dependencies": {
         "@astrojs/sitemap": "3.7.3",
+        "@fontsource-variable/big-shoulders-display": "^5.3.1",
         "@fontsource-variable/jetbrains-mono": "^5.3.0",
+        "@fontsource/instrument-serif": "^5.3.1",
         "astro": "7.2.8",
       },
       "devDependencies": {
@@ -161,7 +163,11 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
+    "@fontsource-variable/big-shoulders-display": ["@fontsource-variable/big-shoulders-display@5.3.1", "", {}, "sha512-XtLy5T4cj9C2Z3pzWwUjb4NreRSYWZK/hN//MugVZn+8AYAMJUL+4JrBCX1GJ3nomv0lr8oMl8hJVM4RGLdwYA=="],
+
     "@fontsource-variable/jetbrains-mono": ["@fontsource-variable/jetbrains-mono@5.3.0", "", {}, "sha512-F32xpS2NsGYoQi2ADSkKTgpJj7ozajsGgDJ8woTnqjmIB+dxDIqImjl4pXZVEExu8UFZ2ndhmX18EBS/hdz3Lw=="],
+
+    "@fontsource/instrument-serif": ["@fontsource/instrument-serif@5.3.1", "", {}, "sha512-Z1xRLMeqGfl774ebhwMG7LeOjheQVb/y8vonL7stYirkT/tKA506JJr2Pa0gwHBaiYMMf6CN+cw9bpPhBKdhHQ=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 
