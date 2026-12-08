@@ -1,6 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { layerLabel } from "../../data/portfolio";
+import { workKind, workNeighbours } from "../../data/portfolio";
 import type { Language } from "../../types";
 
 interface Props {
@@ -18,9 +18,6 @@ const t = en
 			tagline: "Run 64-bit Windows binaries on Apple Silicon macOS without Windows, Wine, or virtual machines.",
 			github: "View on GitHub",
 			techLabel: "Tech Stack",
-			all: "← All projects",
-			prev: "← Previous project",
-			next: "Next project →",
 			roleLabel: "Role",
 			role: "Co-developer, WIE Project",
 		}
@@ -30,9 +27,6 @@ const t = en
 			tagline: "Exécutez des binaires Windows 64-bit sur macOS Apple Silicon sans Windows, sans Wine, ni machine virtuelle.",
 			github: "Voir sur GitHub",
 			techLabel: "Stack Technique",
-			all: "← Tous les projets",
-			prev: "← Projet précédent",
-			next: "Projet suivant →",
 			roleLabel: "Rôle",
 			role: "Co-développeur, WIE Project",
 		};
@@ -57,9 +51,11 @@ const mermaidSource = `flowchart TD
     API --> D3D
     D3D --> GPU`;
 
+const { prev, next } = workNeighbours("wie");
+
 const breadcrumbs = [
 	{ name: en ? "Home" : "Accueil", path: en ? "/" : "/fr" },
-	{ name: en ? "Projects" : "Projets", path: `${base}/#projects` },
+	{ name: en ? "Works" : "Travaux", path: `${base}/#works` },
 	{ name: "WIE", path: `${base}/projects/wie` },
 ];
 ---
@@ -68,7 +64,7 @@ const breadcrumbs = [
 	<article class="project-page" data-animate>
 		<div class="container">
 			<header class="project-head">
-				<p class="project-layer">{layerLabel("machine", lang)}</p>
+				<p class="project-layer">{workKind("wie", lang)}</p>
 				<h1 class="project-title">WIE</h1>
 				<p class="project-tagline">{t.tagline}</p>
 			</header>
@@ -173,8 +169,8 @@ const breadcrumbs = [
 
 	<nav class="project-nav">
 		<div class="container project-nav-inner">
-			<a href={`${base}/projects/ghaiari`} class="btn-ghost">{t.prev}</a>
-			<a href={`${base}/projects/v12`} class="btn-ghost">{t.next}</a>
+			<a href={`${base}/projects/${prev.id}`} class="btn-ghost">{prev.name}</a>
+			<a href={`${base}/projects/${next.id}`} class="btn-ghost">{next.name}</a>
 		</div>
 	</nav>
 </Layout>

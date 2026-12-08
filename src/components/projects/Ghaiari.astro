@@ -1,6 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { layerLabel } from "../../data/portfolio";
+import { workKind, workNeighbours } from "../../data/portfolio";
 import type { Language } from "../../types";
 
 interface Props {
@@ -20,8 +20,6 @@ const t = en
 			visit: "Visit ghaiari.com",
 			earlier: "Screenshots show an earlier build, from when the project was called Axto.",
 			techLabel: "Tech Stack",
-			prev: "← Previous project",
-			next: "Next project →",
 		}
 	: {
 			title: "Ghaiari : marketplace de pièces auto en Libye | Yanis Amani",
@@ -31,12 +29,12 @@ const t = en
 			visit: "Visiter ghaiari.com",
 			earlier: "Les captures montrent une version antérieure, quand le projet s'appelait Axto.",
 			techLabel: "Stack Technique",
-			prev: "← Projet précédent",
-			next: "Projet suivant →",
 		};
+const { prev, next } = workNeighbours("ghaiari");
+
 const breadcrumbs = [
 	{ name: en ? "Home" : "Accueil", path: en ? "/" : "/fr" },
-	{ name: en ? "Projects" : "Projets", path: `${base}/#projects` },
+	{ name: en ? "Works" : "Travaux", path: `${base}/#works` },
 	{ name: "Ghaiari", path: `${base}/projects/ghaiari` },
 ];
 ---
@@ -45,7 +43,7 @@ const breadcrumbs = [
 	<article class="project-page" data-animate>
 		<div class="container">
 			<header class="project-head">
-				<p class="project-layer">{layerLabel("product", lang)}</p>
+				<p class="project-layer">{workKind("ghaiari", lang)}</p>
 				<h1 class="project-title">Ghaiari</h1>
 				<p class="project-tagline">{t.tagline}</p>
 			</header>
@@ -78,7 +76,7 @@ const breadcrumbs = [
 						<ul>
 							<li><strong>Mobile app</strong>: React Native (Expo). Browse by vehicle, search parts, order, and receive push notifications.</li>
 							<li><strong>Seller and admin web</strong>: server-rendered Astro for listings, orders and moderation.</li>
-							<li><strong>Backend</strong>: Supabase handles auth, Postgres with Row Level Security, storage, cron jobs and push dispatch.</li>
+							<li><strong>Backend</strong> : Supabase gère l'authentification, Postgres avec Row Level Security, le stockage, les tâches cron et l'envoi des notifications push.</li>
 						</ul>
 
 						<h2>Key decisions</h2>
@@ -144,7 +142,7 @@ const breadcrumbs = [
 						<ul>
 							<li><strong>App mobile</strong>: React Native (Expo). Parcourir par véhicule, rechercher des pièces, commander et recevoir des notifications push.</li>
 							<li><strong>Web vendeurs et admins</strong>: Astro rendu côté serveur pour les annonces, les commandes et la modération.</li>
-							<li><strong>Backend</strong>: Supabase handles auth, Postgres with Row Level Security, storage, cron jobs and push dispatch.</li>
+							<li><strong>Backend</strong> : Supabase gère l'authentification, Postgres avec Row Level Security, le stockage, les tâches cron et l'envoi des notifications push.</li>
 						</ul>
 
 						<p class="pull-quote">Dire non à des fonctionnalités a été plus dur que de les construire.</p>
@@ -201,8 +199,8 @@ const breadcrumbs = [
 
 	<nav class="project-nav">
 		<div class="container project-nav-inner">
-			<a href={`${base}/projects/mangaread`} class="btn-ghost">{t.prev}</a>
-			<a href={`${base}/projects/wie`} class="btn-ghost">{t.next}</a>
+			<a href={`${base}/projects/${prev.id}`} class="btn-ghost">{prev.name}</a>
+			<a href={`${base}/projects/${next.id}`} class="btn-ghost">{next.name}</a>
 		</div>
 	</nav>
 </Layout>
