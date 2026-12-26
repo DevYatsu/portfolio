@@ -1,87 +1,47 @@
-/* ═══════════════════════════════════════════
-   Design tokens · Yanis Amani portfolio
-   Airbnb-derived neutral hierarchy on true white,
-   paired with warm orange derived from profile portrait (#f3c98d).
-   ═══════════════════════════════════════════ */
-
+/* Two sides of one seam: teal and square on the left, apricot and round on the right.
+   The apricot is the background of the portrait. */
 :root {
-  color-scheme: light;
+	/* Follows the OS; light-dark() picks the first or second color from it. */
+	color-scheme: light dark;
 
-  /* ── Colours ─────────────────────────── */
-  --color-paper:       #ffffff; /* true white */
-  --color-paper-2:     #f7f7f7; /* Airbnb surface */
-  --color-warm:        #fdf5e9; /* subtle apricot wash */
-  --color-warm-brand:  #f3c98d; /* exact profile pic background orange */
-  --color-ink:         #222222; /* Airbnb primary charcoal (15.9:1 on white) */
-  --color-ink-2:       #484848; /* Airbnb body ink (9.1:1 on white) */
-  --color-muted:       #6a6a6a; /* Airbnb secondary ink (5.4:1 on white) */
-  --color-rule:        #dddddd; /* Airbnb divider */
-  --color-rule-2:      #ebebeb; /* Airbnb subtle hairline */
-  --color-accent:      #c85a11; /* burnt orange CTA & highlights (4.5:1 on white) */
-  --color-accent-deep: #a6470a; /* hover & small text links (6.3:1 on white) */
-  --color-accent-ink:  #ffffff;
-  --color-focus:       #a6470a;
+	--color-paper: light-dark(#ffffff, #000000);
+	--color-paper-2: light-dark(#f3f6f5, #111111);
+	--color-ink: light-dark(#10201f, #f5f5f5);
+	--color-ink-2: light-dark(#42514f, #c4c4c4);
+	--color-muted: light-dark(#5f6d6b, #a1a1a1);
+	--color-rule: light-dark(#d9e0de, #262626);
+	--color-teal: light-dark(#00686a, #6ec6c2);
+	--color-apricot: #f3c98d;
+	--color-focus: var(--color-teal);
 
-  /* Dark bands (marquee, contact, asm) */
-  --color-night:        #222222;
-  --color-night-2:      #2f2f2f;
-  --color-night-ink:    #ffffff;
-  --color-night-muted:  #b8b8b8; /* 8.2:1 on #222222 */
-  --color-night-accent: #f3c98d; /* 10.7:1 on #222222 */
+	/* The two sides as large areas: dimmed at night, so half the screen doesn't glare. */
+	--field-win: light-dark(#00686a, #07474a);
+	--field-win-deep: light-dark(#004b4d, #033133);
+	--field-mac: light-dark(#f3c98d, #6b4918);
 
-  /* ── Typography ──────────────────────── */
-  --font-display: "Big Shoulders Display Variable", "Arial Narrow", "Helvetica Neue Condensed", Impact, sans-serif;
-  --font-body:    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono:    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+	--font: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+	--font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 
-  /* ── Spacing (4-pt scale) ────────────── */
-  --space-3xs: 0.25rem;
-  --space-2xs: 0.5rem;
-  --space-xs:  0.75rem;
-  --space-sm:  1rem;
-  --space-md:  1.5rem;
-  --space-lg:  2rem;
-  --space-xl:  3rem;
-  --space-2xl: 4.5rem;
-  --space-3xl: 6.5rem;
+	--text-sm: 0.875rem;
+	--text-base: 1.0625rem;
+	--text-lg: clamp(1.125rem, 1.5vw, 1.3125rem);
+	--text-h3: clamp(1.875rem, 4vw, 3.375rem);
+	--text-h2: clamp(2.25rem, 5.4vw, 4.5rem);
+	--text-h1: clamp(2.5rem, 6.5vw, 5.75rem);
 
-  /* ── Type scale ──────────────────────── */
-  --text-xs:   0.75rem;
-  --text-sm:   0.875rem;
-  --text-base: 1rem;
-  --text-md:   1.125rem;
-  --text-lg:   1.375rem;
-  --text-xl:   1.75rem;
-  --text-2xl:  2.25rem;
+	--gutter: clamp(1.25rem, 4vw, 3.5rem);
+	--section: clamp(5rem, 11vw, 10rem);
 
-  --text-display:   clamp(3rem, 8vw + 1rem, 7.5rem);
-  --text-display-s: clamp(2.25rem, 5vw + 0.5rem, 4.5rem);
+	/* The signature shape: square on the Windows side, round on the Mac side. */
+	--shape: 0 1.25rem 1.25rem 0;
+	--shape-sm: 0 0.625rem 0.625rem 0;
 
-  /* ── Motion ──────────────────────────── */
-  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-short:   200ms;
-  --dur-reveal:  650ms;
-
-  /* ── Radii & Elevation (Airbnb tactile) ─ */
-  --radius-sm:   8px;
-  --radius-md:   12px;
-  --radius-lg:   16px;
-  --radius-pill: 999px;
-  --shadow-sm:   0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.04);
-  --shadow-md:   0 2px 6px rgba(0, 0, 0, 0.06), 0 12px 28px rgba(0, 0, 0, 0.08);
+	--ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--fast: 160ms;
 }
 
-/* Dark bands re-map the paper tokens so shared components work inside them */
-.band-night {
-  --color-paper:       var(--color-night);
-  --color-paper-2:     var(--color-night-2);
-  --color-ink:         var(--color-night-ink);
-  --color-ink-2:       #e4e4e4;
-  --color-muted:       var(--color-night-muted);
-  --color-rule:        #3d3d3d;
-  --color-accent:      var(--color-night-accent);
-  --color-accent-deep: var(--color-night-accent);
-  --color-focus:       var(--color-night-accent);
-  background: var(--color-paper);
-  color: var(--color-ink);
+/* The choice made in the footer. Screen only, so that paper stays white. */
+@media screen {
+	:root[data-theme="light"] { color-scheme: light; }
+	:root[data-theme="dark"] { color-scheme: dark; }
 }
