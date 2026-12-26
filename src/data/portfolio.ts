@@ -33,7 +33,7 @@ export const works: Work[] = [
 		stack: ["Rust", "Hypervisor.framework", "Metal"],
 		links: [{ url: "https://github.com/wie-project/wie", label: same("GitHub") }],
 		facts: [
-			{ value: same("50 fps"), label: { en: "in DOOM Retro, a Windows game", fr: "dans DOOM Retro, un jeu Windows" } },
+			{ value: same("60 fps"), label: { en: "in DOOM Retro, a Windows game", fr: "dans DOOM Retro, un jeu Windows" } },
 			{ value: { en: "25× faster", fr: "25× plus vite" }, label: { en: "at compressing files since we rebuilt the engine", fr: "pour compresser des fichiers depuis le nouveau moteur" } },
 			{ value: same("Notepad"), label: { en: "opens, saves and prints like a Mac app", fr: "ouvre, enregistre et imprime comme une app Mac" } },
 		],
