@@ -2,6 +2,24 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Images keep their name: give a changed image a new filename, or returning visitors see the old one for a month
+/*.webp
+  Cache-Control: public, max-age=2592000
+/*.png
+  Cache-Control: public, max-age=2592000
+/favicon.svg
+  Cache-Control: public, max-age=2592000
+
+# Pages: long enough to go back and forth within a visit, short enough for a deploy to show up quickly
+/
+  Cache-Control: public, max-age=300
+/fr
+  Cache-Control: public, max-age=300
+/projects/*
+  Cache-Control: public, max-age=300
+/fr/projects/*
+  Cache-Control: public, max-age=300
+
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
