@@ -68,6 +68,8 @@ const altLang = lang === "fr" ? "en" : "fr";
 		display: inline-flex;
 		align-items: center;
 		gap: 0.75rem;
+		margin: -0.5rem;
+		padding: 0.5rem;
 		font-weight: 600;
 		text-decoration: none;
 	}
@@ -77,8 +79,10 @@ const altLang = lang === "fr" ? "en" : "fr";
 		gap: clamp(1rem, 2.5vw, 2rem);
 	}
 
+	/* The negative margins widen the tap areas without moving the text. */
 	nav a {
-		padding-block: 0.625rem;
+		margin-inline: -0.375rem;
+		padding: 0.625rem 0.375rem;
 		font-size: 0.9375rem;
 		color: var(--color-ink-2);
 		text-decoration: underline transparent;
@@ -92,8 +96,9 @@ const altLang = lang === "fr" ? "en" : "fr";
 		text-decoration-color: currentColor;
 	}
 
-	.nav__lang {
-		color: var(--color-teal);
+	nav .nav__lang {
+		margin-inline: -0.625rem -0.875rem;
+		padding-inline: 0.625rem 0.875rem;
 		font-weight: 600;
 	}
 

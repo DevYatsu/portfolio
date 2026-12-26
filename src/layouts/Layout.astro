@@ -292,8 +292,9 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 	.foot {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem 1.5rem;
-		padding-block: 1.75rem;
+		align-items: center;
+		gap: 0 1.5rem;
+		padding-block: 1rem;
 		font-size: var(--text-sm);
 		color: var(--color-muted);
 	}
@@ -302,8 +303,18 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 		margin-right: auto;
 	}
 
+	.foot :is(a, button) {
+		padding-block: 0.7rem;
+	}
+
+	@media (max-width: 34rem) {
+		.foot span {
+			flex-basis: 100%;
+		}
+	}
+
 	.foot button {
-		padding: 0;
+		padding-inline: 0;
 		border: 0;
 		background: none;
 		color: inherit;
