@@ -1,105 +1,163 @@
-export type Language = "en" | "fr";
+import type { Language } from "../types";
 
-type T = { en: string; fr: string };
+type T = Record<Language, string>;
 
 export interface Work {
-	id: string;
+	id: "wie" | "ghaiari" | "ympactor" | "mangaread";
 	name: string;
-	kind: T;
-	/** Credited role when the project isn't solo work. */
-	role?: T;
-	/** What this work makes talk to what: the thread through all three. */
-	bridge: { from: T; to: T };
-	description: T;
+	/** Finishes the sentence that starts with the name. */
+	does: T;
+	summary: T;
+	role: T;
 	stack: string[];
-	link: { url: string; label: string };
+	links: { url: string; label: T }[];
 	/** Checkable proof only: every value must trace back to the repository or the live site. */
-	facts: { value: string; label: T }[];
-	cover?: { src: string; alt: T; phone?: boolean };
+	facts: { value: T; label: T }[];
 }
+
+const same = (s: string): T => ({ en: s, fr: s });
 
 export const works: Work[] = [
 	{
 		id: "wie",
 		name: "WIE",
-		kind: { en: "Emulator", fr: "Émulateur" },
-		role: { en: "Co-developer, WIE Project", fr: "Co-développeur, WIE Project" },
-		bridge: {
-			from: { en: "Windows programs", fr: "Des programmes Windows" },
-			to: { en: "an Apple Silicon Mac", fr: "un Mac Apple Silicon" },
+		does: { en: "runs Windows programs on a Mac", fr: "lance des programmes Windows sur un Mac" },
+		summary: {
+			en: "You open a Windows program on your Mac, and it runs in a normal Mac window, without installing Windows. WIE translates the program for the Mac as it runs and plays the part of Windows.",
+			fr: "Vous ouvrez un programme Windows sur votre Mac, et il tourne dans une fenêtre Mac normale, sans installer Windows. WIE traduit le programme pour le Mac pendant qu'il tourne et joue le rôle de Windows.",
 		},
-		description: {
-			en: "A user-mode x86-64 emulator. A Cranelift block JIT rewrites the code as ARM64 while it runs, Rust handlers answer the Win32 API, and GUI apps open real Cocoa windows. Includes a Direct3D 9 software renderer.",
-			fr: "Un émulateur x86-64 en mode utilisateur. Un JIT Cranelift par blocs réécrit le code en ARM64 pendant qu'il tourne, des handlers Rust répondent à l'API Win32, et les applications graphiques ouvrent de vraies fenêtres Cocoa. Avec un moteur de rendu logiciel Direct3D 9.",
+		role: {
+			en: "Main contributor with over 1,300 commits. Vladislav Kalinkin started the project.",
+			fr: "Contributeur principal, plus de 1 300 commits. Projet lancé par Vladislav Kalinkin.",
 		},
-		stack: ["Rust", "Cranelift", "x86-64 / PE64", "Win32", "Metal / wgpu"],
-		link: { url: "https://github.com/wie-project/wie", label: "GitHub" },
+		stack: ["Rust", "Hypervisor.framework", "Metal"],
+		links: [{ url: "https://github.com/wie-project/wie", label: same("GitHub") }],
 		facts: [
-			{ value: "Notepad", label: { en: "real Windows binary, with menus and printing", fr: "vrai binaire Windows, avec menus et impression" } },
-			{ value: "7-Zip", label: { en: "creates and extracts real .7z archives", fr: "crée et extrait de vraies archives .7z" } },
-			{ value: "0", label: { en: "Wine, virtual machines or Windows installs", fr: "Wine, machine virtuelle ou Windows" } },
+			{ value: same("50 fps"), label: { en: "in DOOM Retro, a Windows game", fr: "dans DOOM Retro, un jeu Windows" } },
+			{ value: { en: "25× faster", fr: "25× plus vite" }, label: { en: "at compressing files since we rebuilt the engine", fr: "pour compresser des fichiers depuis le nouveau moteur" } },
+			{ value: same("Notepad"), label: { en: "opens, saves and prints like a Mac app", fr: "ouvre, enregistre et imprime comme une app Mac" } },
+		],
+	},
+	{
+		id: "ghaiari",
+		name: "Ghaiari",
+		does: { en: "sells car parts across Libya", fr: "vend des pièces auto en Libye" },
+		summary: {
+			en: "A marketplace with a mobile app for buyers and a web portal for sellers and admins. Buyers pick their car, check that a part fits it, pay from a wallet and follow the delivery.",
+			fr: "Une marketplace avec une app mobile pour les acheteurs et un portail web pour les vendeurs et les admins. L'acheteur choisit sa voiture, vérifie que la pièce lui correspond, paie depuis un portefeuille et suit la livraison.",
+		},
+		role: { en: "Sole developer, from database to app.", fr: "Seul développeur, de la base de données à l'app." },
+		stack: ["React Native", "TypeScript", "Astro", "Supabase", "PostgreSQL"],
+		links: [{ url: "https://ghaiari.com/", label: same("ghaiari.com") }],
+		facts: [
+			{ value: { en: "All or nothing", fr: "Tout ou rien" }, label: { en: "stock, payment and order always match", fr: "stock, paiement et commande concordent toujours" } },
+			{ value: { en: "3 languages", fr: "3 langues" }, label: { en: "Arabic right to left, French and English", fr: "arabe de droite à gauche, français et anglais" } },
+			{ value: { en: "Two products", fr: "Deux produits" }, label: { en: "a mobile app to buy, a web portal to sell", fr: "une app mobile pour acheter, un portail web pour vendre" } },
+		],
+	},
+	{
+		id: "ympactor",
+		name: "Ympactor",
+		does: { en: "puts your own apps on an iPhone", fr: "installe vos propres apps sur un iPhone" },
+		summary: {
+			en: "Drop an app file on your computer, and it lands on your iPhone. Ympactor then keeps it working by renewing it before it expires. A free Apple ID is enough.",
+			fr: "Déposez le fichier d'une app sur votre ordinateur, elle arrive sur votre iPhone. Ympactor la garde ensuite active en la renouvelant avant son expiration. Un identifiant Apple gratuit suffit.",
+		},
+		role: {
+			en: "Maintainer of this fork of Impactor by claration, which was archived.",
+			fr: "Mainteneur de ce fork d'Impactor, le projet archivé de claration.",
+		},
+		stack: ["Rust", "iced", "macOS", "Windows", "Linux"],
+		links: [
+			{ url: "https://github.com/DevYatsu/ympactor/releases", label: { en: "Download", fr: "Télécharger" } },
+			{ url: "https://github.com/DevYatsu/ympactor", label: same("GitHub") },
+		],
+		facts: [
+			{ value: { en: "Half the memory", fr: "Moitié moins de mémoire" }, label: { en: "needed to prepare an app", fr: "pour préparer une app" } },
+			{ value: { en: "3 systems", fr: "3 systèmes" }, label: { en: "with installers for macOS, Windows and Linux", fr: "avec un installeur pour macOS, Windows et Linux" } },
+			{ value: { en: "6 releases", fr: "6 versions" }, label: { en: "in the first week", fr: "publiées la première semaine" } },
 		],
 	},
 	{
 		id: "mangaread",
 		name: "MangaReader",
-		kind: { en: "Self-hosted web app", fr: "Application web auto-hébergée" },
-		bridge: {
-			from: { en: "Scattered sources", fr: "Des sources éparses" },
-			to: { en: "one shelf", fr: "une seule étagère" },
+		does: { en: "turns scattered chapters into one library", fr: "réunit des chapitres éparpillés en une bibliothèque" },
+		summary: {
+			en: "A manga site you host yourself. It follows several sources, merges the copies of a title into one series, and keeps everyone's reading progress in sync.",
+			fr: "Un site de lecture de mangas à héberger soi-même. Il suit plusieurs sources, fusionne les copies d'un même titre en une série et synchronise la progression de chaque lecteur.",
 		},
-		description: {
-			en: "A manga library in Rust. It syncs chapters from several sources, merges them into one series, and serves a fast reader with accounts and synced progress. Runs on a Raspberry Pi 4.",
-			fr: "Une bibliothèque de manga en Rust. Elle synchronise les chapitres de plusieurs sources, les fusionne en une série, et sert un lecteur rapide avec comptes et progression synchronisée. Tourne sur un Raspberry Pi 4.",
-		},
-		stack: ["Rust", "Axum", "SQLite", "Docker"],
-		link: { url: "https://github.com/DevYatsu/mangareader", label: "GitHub" },
+		role: { en: "Sole developer.", fr: "Seul développeur." },
+		stack: ["Rust", "Axum", "SQLite", "Astro", "Docker"],
+		links: [{ url: "https://github.com/DevYatsu/mangareader", label: same("GitHub") }],
 		facts: [
-			{ value: "1 + 1", label: { en: "one Docker container, one SQLite file", fr: "un conteneur Docker, un fichier SQLite" } },
-			{ value: "Pi 4", label: { en: "the whole library runs on a Raspberry Pi", fr: "toute la bibliothèque tourne sur un Raspberry Pi" } },
+			{ value: { en: "One file", fr: "Un fichier" }, label: { en: "holds the whole database", fr: "contient toute la base de données" } },
+			{ value: { en: "15 languages", fr: "15 langues" }, label: { en: "in the interface", fr: "dans l'interface" } },
+			{ value: same("Raspberry Pi 4"), label: { en: "is enough to run it", fr: "suffit pour le faire tourner" } },
 		],
-		cover: {
-			src: "/mangareader-images/home.jpg",
-			alt: { en: "MangaReader library home page", fr: "Page d'accueil de la bibliothèque MangaReader" },
+	},
+];
+
+export const workById = (id: Work["id"]) => works.find((w) => w.id === id)!;
+
+export const nextWork = (id: Work["id"]) => works[(works.findIndex((w) => w.id === id) + 1) % works.length];
+
+/** Smaller public repositories, linked from the homepage without a case study. */
+export const alsoBuilt: { name: string; url: string; text: T }[] = [
+	{
+		name: "v12",
+		url: "https://github.com/DevYatsu/v12",
+		text: {
+			en: "A JavaScript engine for Rust apps: the kind of software that runs the code of web pages in a browser.",
+			fr: "Un moteur JavaScript pour des apps Rust : le type de logiciel qui exécute le code des pages web dans un navigateur.",
 		},
 	},
 	{
-		id: "ghaiari",
-		name: "Ghaiari",
-		kind: { en: "Marketplace, live", fr: "Marketplace, en ligne" },
-		bridge: {
-			from: { en: "Car parts", fr: "Des pièces auto" },
-			to: { en: "their buyers in Libya", fr: "leurs acheteurs en Libye" },
-		},
-		description: {
-			en: "A car-parts marketplace live at ghaiari.com. React Native app for buyers, Astro dashboard for sellers and admins, Supabase backend with vehicle compatibility, wallet payments, orders and push notifications.",
-			fr: "Une marketplace de pièces auto en ligne sur ghaiari.com. App React Native pour les acheteurs, portail Astro pour les vendeurs et administrateurs, backend Supabase avec compatibilité véhicule, paiement par portefeuille, commandes et notifications push.",
-		},
-		stack: ["React Native", "Astro", "Supabase", "Postgres"],
-		link: { url: "https://ghaiari.com/", label: "ghaiari.com" },
-		facts: [
-			{ value: "2 + 1", label: { en: "two frontends, one backend", fr: "deux interfaces, un backend" } },
-		],
-		cover: {
-			src: "/ghaiari-images/home.png",
-			alt: { en: "Ghaiari buyer app home screen (earlier build, then named Axto)", fr: "Écran d'accueil de l'app acheteurs Ghaiari (version antérieure, alors nommée Axto)" },
-			phone: true,
+		name: "Winny",
+		url: "https://github.com/DevYatsu/winny",
+		text: {
+			en: "A voice assistant for macOS. It transcribes on the device, then answers, controls the Mac or builds a small app on request.",
+			fr: "Un assistant vocal pour macOS. Il transcrit sur l'appareil, puis répond, contrôle le Mac ou crée une petite app à la demande.",
 		},
 	},
 ];
 
-/** Case-study eyebrow: project category in the active locale. */
-export const workKind = (id: string, lang: Language) => {
-	const work = works.find((w) => w.id === id)!;
-	return work.kind[lang];
-};
-
-/** Previous/next case study, wrapping around the three works. */
-export const workNeighbours = (id: string) => {
-	const i = works.findIndex((w) => w.id === id);
-	const n = works.length;
-	return { prev: works[(i - 1 + n) % n], next: works[(i + 1) % n] };
-};
-
-// Every name here appears in one of the three works' stacks.
-export const marquee = ["TypeScript", "React Native", "Astro", "Supabase", "Postgres", "Python", "Rust", "Axum", "SQLite", "Docker", "APIs", "Cranelift"];
+/** From the CV. */
+export const record: { when: T; what: T; where: T }[] = [
+	{
+		when: { en: "Since September 2026", fr: "Depuis septembre 2026" },
+		what: { en: "Junior software engineer, Jeune Consulting", fr: "Ingénieur en informatique junior, Jeune Consulting" },
+		where: {
+			en: "A student-run consultancy in Neuchâtel. Web apps, websites and cloud services for small companies",
+			fr: "Junior-Entreprise à Neuchâtel. Apps web, sites et services cloud pour des PME",
+		},
+	},
+	{
+		when: { en: "2024 to now", fr: "Depuis 2024" },
+		what: { en: "Freelance software engineer", fr: "Développeur freelance" },
+		where: {
+			en: "Over 10 websites and web apps, and a mobile app for iPhone and Android",
+			fr: "Plus de 10 sites et apps web, et une app mobile pour iPhone et Android",
+		},
+	},
+	{
+		when: { en: "2025 to 2027", fr: "2025 à 2027" },
+		what: { en: "BSc in Software Engineering", fr: "Bachelor en ingénierie logicielle" },
+		where: { en: "HE-Arc (HES-SO), Neuchâtel", fr: "HE-Arc (HES-SO), Neuchâtel" },
+	},
+	{
+		when: { en: "August 2026", fr: "Août 2026" },
+		what: { en: "IT support assistant", fr: "Assistant support informatique" },
+		where: {
+			en: "CPNE, Neuchâtel. Got over 100 students' laptops running for the new school year",
+			fr: "CPNE, Neuchâtel. Plus de 100 élèves équipés pour la rentrée",
+		},
+	},
+	{
+		when: { en: "2024 to 2025", fr: "2024 à 2025" },
+		what: { en: "Project supervisor", fr: "Superviseur de projets" },
+		where: {
+			en: "Junior Enterprise in Belfort, alongside the preparatory cycle at UTBM",
+			fr: "Junior-Entreprise à Belfort, pendant le cycle préparatoire à l'UTBM",
+		},
+	},
+];

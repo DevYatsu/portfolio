@@ -1,0 +1,308 @@
+---
+import type { Language } from "../types";
+
+interface Props {
+	lang: Language;
+}
+
+const { lang } = Astro.props;
+
+const t = {
+	en: {
+		drag: "Drag the Notepad window from Windows to the Mac",
+		menu: ["File", "Edit", "Format", "View", "Help"],
+		text: ["Hello, I am a Windows program.", "Drag me to the right", "and I run on a Mac."],
+		title: "Untitled - Notepad",
+	},
+	fr: {
+		drag: "Glisser la fenêtre du Bloc-notes de Windows vers le Mac",
+		menu: ["Fichier", "Édition", "Format", "Affichage", "Aide"],
+		text: ["Bonjour, je suis un programme Windows.", "Glissez-moi vers la droite", "et je tourne sur un Mac."],
+		title: "Sans titre - Bloc-notes",
+	},
+}[lang];
+---
+
+<div class="stage">
+	{/* The same window is drawn twice at the same place; each side of the seam only shows its own. */}
+	<div class="side side--win" aria-hidden="true">
+		<div class="win">
+			<div class="win__title">
+				<span>{t.title}</span>
+				<svg viewBox="0 0 66 10" width="66" height="10" fill="none" stroke="currentColor"><path d="M0 5.5h10M28.5.5h9v9h-9zM56 0l10 10M66 0 56 10"></path></svg>
+			</div>
+			<div class="win__menu">{t.menu.map((m) => <span>{m}</span>)}</div>
+			<div class="win__text">{t.text.map((l) => <p>{l}</p>)}</div>
+		</div>
+		<div class="taskbar"><i></i><b>{t.title}</b></div>
+	</div>
+	<div class="side side--mac" aria-hidden="true">
+		<div class="menubar"><b>Notepad</b>{t.menu.map((m) => <span>{m}</span>)}</div>
+		<div class="win win--mac">
+			<div class="win__bar"><i></i><i></i><i></i><span>{t.title}</span></div>
+			<div class="win__text">{t.text.map((l) => <p>{l}</p>)}</div>
+		</div>
+	</div>
+	<input class="grip" type="range" min="0" max="100" value="60" step="0.1" aria-label={t.drag} />
+</div>
+
+<script>
+	const set = (grip: HTMLInputElement, value: number) => {
+		const stage = grip.parentElement!;
+		grip.valueAsNumber = value;
+		stage.style.animation = "none"; // the entrance would otherwise keep overriding --v
+		stage.style.setProperty("--v", String(grip.valueAsNumber / 100));
+	};
+
+	// Keyboard and assistive technology use the range input.
+	document.addEventListener("input", (e) => {
+		const grip = e.target as HTMLInputElement;
+		if (grip.matches(".grip")) set(grip, grip.valueAsNumber);
+	});
+
+	// Pointers drag the window itself: a native thumb would jump to center on the cursor.
+	document.addEventListener("pointerdown", (e) => {
+		const win = (e.target as HTMLElement).closest<HTMLElement>(".stage .win");
+		if (!win || e.button !== 0) return;
+		const stage = win.closest<HTMLElement>(".stage")!;
+		const grip = stage.querySelector<HTMLInputElement>(".grip")!;
+		const range = stage.clientWidth - win.offsetWidth;
+		const start = win.getBoundingClientRect().left - stage.getBoundingClientRect().left - e.clientX;
+		const move = (e: PointerEvent) => set(grip, ((start + e.clientX) / range) * 100);
+		const stop = () => {
+			stage.removeEventListener("pointermove", move);
+			stage.classList.remove("is-dragging");
+		};
+		stage.setPointerCapture(e.pointerId);
+		stage.classList.add("is-dragging");
+		stage.addEventListener("pointermove", move);
+		stage.addEventListener("lostpointercapture", stop, { once: true });
+	});
+</script>
+
+<style is:global>
+	@property --v {
+		syntax: "<number>";
+		inherits: true;
+		initial-value: 0.6;
+	}
+</style>
+
+<style>
+	.stage {
+		--w: min(34rem, 80cqw);
+		--h: 15.5rem;
+		--top: calc(50% - var(--h) / 2);
+		container-type: inline-size;
+		position: relative;
+		height: clamp(22rem, 52svh, 36rem);
+		overflow: hidden;
+	}
+
+	/* --v is where the window is: 0 fully on Windows, 1 fully on the Mac. */
+	@media (prefers-reduced-motion: no-preference) {
+		.stage {
+			animation: cross 1.8s 250ms var(--ease) backwards;
+		}
+	}
+
+	@keyframes cross {
+		from { --v: 0.04; }
+	}
+
+	.side {
+		position: absolute;
+		inset: 0;
+	}
+
+	.side--win {
+		background: var(--field-win);
+		clip-path: inset(0 50% 0 0);
+	}
+
+	.side--mac {
+		background: var(--field-mac);
+		clip-path: inset(0 0 0 50%);
+	}
+
+	.win {
+		position: absolute;
+		top: var(--top);
+		left: 0;
+		width: var(--w);
+		height: var(--h);
+		overflow: hidden;
+		background: light-dark(#fff, #1a1a1a);
+		border: 1px solid light-dark(#0b3b3c, #3a3a3a);
+		box-shadow: 0 1.5rem 3rem rgb(0 40 40 / 0.28);
+		font-size: 0.8125rem;
+		line-height: 1;
+		cursor: grab;
+		user-select: none;
+		-webkit-user-select: none;
+		touch-action: pan-y;
+		transform: translateX(calc(var(--v) * (100cqw - var(--w))));
+	}
+
+	.stage.is-dragging {
+		cursor: grabbing;
+	}
+
+	.win--mac {
+		border-color: light-dark(rgb(60 35 0 / 0.25), #3a3a3a);
+		border-radius: 0.875rem;
+		box-shadow: 0 1.5rem 3rem rgb(90 50 0 / 0.25);
+	}
+
+	.win__title {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 2rem;
+		padding-inline: 0.75rem 1rem;
+	}
+
+	.win__menu {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		height: 1.5rem;
+		padding-inline: 0.75rem;
+		border-bottom: 1px solid var(--color-rule);
+	}
+
+	/* As tall as the Windows title and menu together, so the text lines up across the seam. */
+	.win__bar {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		height: 3.5rem;
+		padding-inline: 1.125rem;
+		border-bottom: 1px solid var(--color-rule);
+		font-weight: 600;
+	}
+
+	.win__bar i {
+		width: 0.75rem;
+		height: 0.75rem;
+		border-radius: 50%;
+		background: #ff5f57;
+	}
+
+	.win__bar i:nth-child(2) { background: #febc2e; }
+	.win__bar i:nth-child(3) { background: #28c840; }
+
+	.win__bar span {
+		flex: 1;
+		padding-right: 3.25rem;
+		text-align: center;
+	}
+
+	/* A centered title would sit on the seam. */
+	@container (max-width: 40rem) {
+		.win__bar span {
+			padding-right: 0;
+			text-align: right;
+		}
+	}
+
+	.win__text {
+		padding: 1.25rem 1.5rem;
+		font: 400 clamp(0.75rem, 3.4cqw, 1.125rem) / 1.7 var(--font-mono);
+		white-space: nowrap;
+	}
+
+	.taskbar {
+		position: absolute;
+		inset: auto 0 0;
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		height: 2.5rem;
+		padding-inline: var(--gutter);
+		background: var(--field-win-deep);
+		color: #fff;
+		font-size: 0.8125rem;
+	}
+
+	.taskbar b {
+		align-self: stretch;
+		display: flex;
+		align-items: center;
+		padding-inline: 0.75rem;
+		border-bottom: 2px solid var(--color-apricot);
+		font-weight: 400;
+		white-space: nowrap;
+	}
+
+	.taskbar i {
+		width: 1rem;
+		height: 1rem;
+		background:
+			linear-gradient(var(--field-win-deep) 0 0) center / 100% 2px no-repeat,
+			linear-gradient(var(--field-win-deep) 0 0) center / 2px 100% no-repeat,
+			#fff;
+	}
+
+	/* WIE moves a program's menus to the Mac's own menu bar, so they show up there as it crosses. */
+	.menubar {
+		position: absolute;
+		inset: 0 0 auto 50%;
+		display: flex;
+		align-items: center;
+		gap: 1.125rem;
+		height: 2rem;
+		padding-inline: 1.25rem;
+		overflow: hidden;
+		background: light-dark(rgb(255 255 255 / 0.45), rgb(0 0 0 / 0.25));
+		font-size: 0.8125rem;
+		white-space: nowrap;
+	}
+
+	.menubar b,
+	.menubar span {
+		opacity: calc((var(--v) - 0.1) * 4);
+	}
+
+	/* The thumb is as large as the window, so its focus ring goes around the window. */
+	.grip {
+		position: absolute;
+		top: var(--top);
+		left: 0;
+		width: 100%;
+		height: var(--h);
+		margin: 0;
+		appearance: none;
+		background: none;
+		pointer-events: none;
+	}
+
+	.grip:focus-visible {
+		outline: none;
+	}
+
+	.grip::-webkit-slider-runnable-track {
+		height: 100%;
+		background: none;
+	}
+
+	.grip::-webkit-slider-thumb {
+		appearance: none;
+		width: var(--w);
+		height: var(--h);
+		background: none;
+		border: 0;
+		border-radius: 0 0.875rem 0.875rem 0;
+	}
+
+	.grip::-moz-range-thumb {
+		width: var(--w);
+		height: var(--h);
+		background: none;
+		border: 0;
+		border-radius: 0 0.875rem 0.875rem 0;
+	}
+
+	.grip:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+	.grip:focus-visible::-moz-range-thumb { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+</style>
