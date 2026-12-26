@@ -1,12 +1,11 @@
 ---
-import "@fontsource-variable/big-shoulders-display";
-import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/archivo/wdth.css";
 import "../styles/tokens.css";
 import "../styles/globals.css";
 
 import Header from "../components/Header.astro";
 import { ClientRouter } from "astro:transitions";
-import { works } from "../data/portfolio";
+import { works, type Work } from "../data/portfolio";
 import { routePath } from "../lib/route";
 import type { Language } from "../types";
 
@@ -24,11 +23,13 @@ interface Props {
 	canonical?: string;
 	/** Breadcrumbs for BreadcrumbList structured data */
 	breadcrumbs?: { name: string; path: string }[];
+	/** The project a case study is about: sets its structured data and share image. */
+	work?: Work;
 }
 
 const defaultDescriptions: Record<Language, string> = {
-	en: "Official portfolio of Yanis Amani, Computer Science student majoring in Software Engineering. Web and mobile apps, backends, Rust, TypeScript, and Python.",
-	fr: "Portfolio officiel de Yanis Amani, étudiant en informatique, spécialisation génie logiciel. Apps web et mobiles, backends, Rust, TypeScript et Python.",
+	en: "Yanis Amani, software engineering student at HE-Arc in Neuchâtel and junior engineer at Jeune Consulting. Systems software in Rust, mobile and web apps.",
+	fr: "Yanis Amani, étudiant en ingénierie logicielle à la HE-Arc de Neuchâtel et ingénieur junior chez Jeune Consulting. Logiciels en Rust, apps mobiles et web.",
 };
 
 const {
@@ -40,6 +41,7 @@ const {
 	alternates = true,
 	canonical,
 	breadcrumbs,
+	work,
 } = Astro.props;
 
 // Single source of truth: `site` in astro.config.mjs
@@ -60,18 +62,13 @@ const frPath = enPath === "/" ? "/fr" : `/fr${enPath}`;
 const enUrl = new URL(enPath, siteUrl);
 const frUrl = new URL(frPath, siteUrl);
 
-const footer = {
-	en: {
-		line: "Software built to last, from mobile apps to backends.",
-		place: "Neuchâtel, CH",
-		skip: "Skip to content",
-	},
-	fr: {
-		line: "Des logiciels pensés pour durer, des apps mobiles aux backends.",
-		place: "Neuchâtel, CH",
-		skip: "Aller au contenu",
-	},
-}[lang];
+const skip = { en: "Skip to content", fr: "Aller au contenu" }[lang];
+const switchTheme = { en: "Switch theme", fr: "Changer de thème" }[lang];
+
+const shareImage = new URL(work ? `/og-image-${work.id}.png` : lang === "fr" ? "/og-image-fr.png" : "/og-image.png", siteUrl);
+const shareAlt = work
+	? `${work.name} ${work.does[lang]}`
+	: { en: "Yanis Amani, software engineer in Neuchâtel", fr: "Yanis Amani, développeur à Neuchâtel" }[lang];
 
 // JSON-LD structured data
 const person = {
@@ -81,7 +78,13 @@ const person = {
 	givenName: "Yanis",
 	familyName: "Amani",
 	alternateName: "DevYatsu",
-	jobTitle: "Computer Science Student",
+	image: `${siteUrl}/yanis-amani.webp`,
+	jobTitle: { en: "Junior Software Engineer", fr: "Ingénieur en informatique junior" }[lang],
+	worksFor: {
+		"@type": "Organization",
+		name: "Jeune Consulting",
+		address: { "@type": "PostalAddress", addressLocality: "Neuchâtel", addressCountry: "CH" },
+	},
 	affiliation: {
 		"@type": "CollegeOrUniversity",
 		name: "HE-Arc",
@@ -95,12 +98,11 @@ const person = {
 	knowsAbout: [
 		"Web development",
 		"Mobile applications",
-		"Backend architecture",
-		"Databases",
+		"Emulation",
 		"Rust",
 		"TypeScript",
-		"Python",
 		"React Native",
+		"PostgreSQL",
 		"Software engineering",
 	],
 	memberOf: {
@@ -138,21 +140,32 @@ const websiteSchema = {
 	author: { "@id": `${siteUrl}/#person` },
 };
 
-const worksSchema = indexableRoot ? {
-	"@context": "https://schema.org",
-	"@type": "ItemList",
-	itemListElement: works.filter((w) => w.link.url.includes("github.com")).map((w, index) => ({
-		"@type": "ListItem",
-		position: index + 1,
-		item: {
-			"@type": "SoftwareSourceCode",
-			name: w.name,
-			description: w.description[lang],
-			codeRepository: w.link.url,
-			[w.role ? "contributor" : "author"]: { "@id": `${siteUrl}/#person` },
-		},
-	})),
-} : null;
+const repo = (w: Work) => w.links.map((l) => l.url).find((url) => url.includes("github.com") && !url.endsWith("/releases"));
+
+const workNode = (w: Work) => {
+	const url = `${siteUrl}${lang === "fr" ? "/fr" : ""}/projects/${w.id}`;
+	return {
+		"@type": repo(w) ? "SoftwareSourceCode" : "CreativeWork",
+		"@id": `${url}#work`,
+		url,
+		name: w.name,
+		description: w.summary[lang],
+		image: `${siteUrl}/og-image-${w.id}.png`,
+		keywords: w.stack.join(", "),
+		codeRepository: repo(w),
+		[w.id === "wie" || w.id === "ympactor" ? "contributor" : "author"]: { "@id": `${siteUrl}/#person` },
+	};
+};
+
+const worksSchema = work
+	? { "@context": "https://schema.org", ...workNode(work) }
+	: indexableRoot
+		? {
+			"@context": "https://schema.org",
+			"@type": "ItemList",
+			itemListElement: works.map((w, index) => ({ "@type": "ListItem", position: index + 1, item: workNode(w) })),
+		}
+		: null;
 
 const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 	"@context": "https://schema.org",
@@ -176,7 +189,35 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="theme-color" content="#ffffff" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta name="color-scheme" content="light dark" />
+		<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+		<script is:inline>
+			// Inline in the head so that a saved theme applies before the first paint.
+			(() => {
+				const osDark = matchMedia("(prefers-color-scheme: dark)");
+				const apply = () => {
+					const saved = localStorage.getItem("theme");
+					if (saved) document.documentElement.dataset.theme = saved;
+					else delete document.documentElement.dataset.theme;
+					for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+						meta.content = (saved ?? (meta.media.includes("dark") ? "dark" : "light")) === "dark" ? "#000000" : "#ffffff";
+					}
+				};
+				apply();
+				document.addEventListener("astro:after-swap", apply); // page changes reset the attributes of <html>
+				document.addEventListener("click", (e) => {
+					if (!e.target.closest("#theme-toggle")) return;
+					const os = osDark.matches ? "dark" : "light";
+					const next = (localStorage.getItem("theme") ?? os) === "dark" ? "light" : "dark";
+					// Back on the same theme as the OS: forget the choice and follow the OS again.
+					if (next === os) localStorage.removeItem("theme");
+					else localStorage.setItem("theme", next);
+					apply();
+				});
+			})();
+		</script>
 
 		<link rel="canonical" href={pageUrl} />
 
@@ -195,11 +236,11 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 		<meta property="og:site_name" content="Yanis Amani" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
-		<meta property="og:image" content={new URL('/og-image.png', siteUrl)} />
+		<meta property="og:image" content={shareImage} />
 		<meta property="og:image:type" content="image/png" />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="Yanis Amani — Computer Science Student, Neuchâtel" />
+		<meta property="og:image:alt" content={shareAlt} />
 		<meta property="og:locale" content={lang === "fr" ? "fr_CH" : "en_GB"} />
 		<meta property="og:locale:alternate" content={lang === "fr" ? "en_GB" : "fr_CH"} />
 
@@ -207,7 +248,8 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 		<meta name="twitter:url" content={pageUrl} />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
-		<meta name="twitter:image" content={new URL('/og-image.png', siteUrl)} />
+		<meta name="twitter:image" content={shareImage} />
+		<meta name="twitter:image:alt" content={shareAlt} />
 
 		<!-- Structured Data -->
 		<script type="application/ld+json" set:html={JSON.stringify(identitySchema)}></script>
@@ -218,174 +260,60 @@ const breadcrumbSchema = breadcrumbs && breadcrumbs.length > 0 ? {
 		{breadcrumbSchema && (
 			<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)}></script>
 		)}
-
-		<!-- Reveal animations depend on JS; never hide content without it -->
-		<noscript>
-			<style>
-				[data-animate] { opacity: 1 !important; transform: none !important; }
-			</style>
-		</noscript>
 	</head>
 	<body>
-		<a href="#main-content" class="skip-link">{footer.skip}</a>
-		<div class="page-wrap">
-			<Header lang={lang} />
+		<a href="#main-content" class="skip-link">{skip}</a>
+		<Header lang={lang} />
 
-			<main id="main-content" class="main-content">
-				<slot />
-			</main>
+		<main id="main-content">
+			<slot />
+		</main>
 
-			<footer class="foot">
-				<div class="container">
-					<p class="foot__line">{footer.line}</p>
-					<div class="foot__meta">
-						<span>&copy; {new Date().getFullYear()} Yanis Amani · {footer.place}</span>
-						<div class="foot__links">
-							<a href="https://github.com/DevYatsu" target="_blank" rel="me noopener noreferrer">GitHub</a>
-							<a href="https://linkedin.com/in/yanis-amani" target="_blank" rel="me noopener noreferrer">LinkedIn</a>
-						</div>
-					</div>
-				</div>
-			</footer>
-		</div>
-
-		<script>
-			// Scroll-triggered reveal animations
-			document.addEventListener('astro:page-load', () => {
-				const observer = new IntersectionObserver((ents) => {
-					ents.forEach(e => {
-						if (e.isIntersecting) {
-							e.target.classList.add('visible');
-							observer.unobserve(e.target);
-						}
-					});
-				}, { threshold: 0.08 });
-
-				document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el));
-			});
-		</script>
-
-		<!-- Mermaid: loaded on demand, only on pages that contain a diagram -->
-		<script is:inline>
-			(function() {
-				var MERMAID_SRC = 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js';
-				var loading = null;
-
-				function loadMermaid() {
-					if (typeof mermaid !== 'undefined') return Promise.resolve();
-					if (loading) return loading;
-					loading = new Promise(function(resolve, reject) {
-						var s = document.createElement('script');
-						s.src = MERMAID_SRC;
-						s.onload = resolve;
-						s.onerror = reject;
-						document.head.appendChild(s);
-					});
-					return loading;
-				}
-
-				function initMermaid() {
-					mermaid.initialize({
-						startOnLoad: false,
-						theme: 'base',
-						themeVariables: {
-							primaryColor: '#222222',
-							primaryTextColor: '#ffffff',
-							primaryBorderColor: '#222222',
-							lineColor: '#6a6a6a',
-							secondaryColor: '#fdf5e9',
-							tertiaryColor: '#ffffff',
-							fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-							fontSize: '14px',
-							background: '#ffffff',
-							mainBkg: '#ffffff',
-							nodeBorder: '#dddddd',
-							clusterBkg: '#f7f7f7',
-							clusterBorder: '#dddddd',
-							titleColor: '#222222',
-							edgeLabelBackground: '#fdf5e9',
-							nodeTextColor: '#222222',
-						},
-					});
-					document.querySelectorAll('.mermaid').forEach(function(el) {
-						if (!el.dataset.src) el.dataset.src = el.textContent.trim();
-						mermaid.render(el.id || 'mermaid-' + Math.random().toString(36).slice(2), el.dataset.src)
-							.then(function(res) { el.innerHTML = res.svg; });
-					});
-				}
-
-				function renderIfPresent() {
-					if (!document.querySelector('.mermaid')) return;
-					var fonts = document.fonts ? document.fonts.ready : Promise.resolve();
-					Promise.all([loadMermaid(), fonts]).then(initMermaid).catch(function() {});
-				}
-
-				document.addEventListener('astro:page-load', renderIfPresent);
-			})();
-		</script>
+		<footer class="container foot">
+			<span>&copy; {new Date().getFullYear()} Yanis Amani</span>
+			<button type="button" id="theme-toggle">{switchTheme}</button>
+			<a href="https://github.com/DevYatsu" rel="me noopener">GitHub</a>
+			<a href="https://www.linkedin.com/in/yanis-amani" rel="me noopener">LinkedIn</a>
+		</footer>
 	</body>
 </html>
 
 <style>
-	.page-wrap {
-		min-height: 100vh;
+	body {
+		min-height: 100svh;
 		display: flex;
 		flex-direction: column;
 	}
 
-	.main-content {
+	main {
 		flex: 1;
 	}
 
 	.foot {
-		padding-block: var(--space-xl) var(--space-lg);
-		border-top: 1px solid var(--color-rule);
-		background: var(--color-paper-2);
-	}
-
-	.foot__line {
-		font-family: var(--font-body);
-		font-weight: 600;
-		font-size: clamp(1.15rem, 2.2vw, 1.65rem);
-		line-height: 1.3;
-		letter-spacing: -0.02em;
-		max-width: 36ch;
-		margin: 0 0 var(--space-lg);
-		color: var(--color-ink);
-	}
-
-	.foot__meta {
 		display: flex;
-		flex-direction: column;
-		gap: var(--space-xs);
-		padding-top: var(--space-sm);
-		border-top: 1px solid var(--color-rule);
-		font-family: var(--font-mono);
-		font-size: var(--text-xs);
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		padding-block: 1.75rem;
+		font-size: var(--text-sm);
 		color: var(--color-muted);
 	}
 
-	@media (min-width: 768px) {
-		.foot__meta {
-			flex-direction: row;
-			justify-content: space-between;
-			align-items: center;
-		}
+	.foot span {
+		margin-right: auto;
 	}
 
-	.foot__links {
-		display: flex;
-		gap: var(--space-md);
+	.foot button {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-decoration: underline 1px;
+		text-underline-offset: 0.2em;
+		cursor: pointer;
 	}
 
-	.foot__links a {
+	.foot :is(a, button):hover {
 		color: var(--color-ink);
-		text-decoration: none;
-	}
-
-	.foot__links a:hover {
-		color: var(--color-accent-deep);
 	}
 </style>

@@ -21,11 +21,7 @@ export default defineConfig({
 	},
 	integrations: [
 		sitemap({
-			// Emits the en/fr hreflang pairs next to each sitemap entry.
-			i18n: {
-				defaultLocale: "en",
-				locales: { en: "en", fr: "fr" },
-			},
+			// No i18n here: Layout.astro already declares hreflang, with x-default, on every page.
 			// Must match the routes Layout.astro marks indexable: homepages and case studies.
 			filter: (page) => {
 				const url = new URL(page);
