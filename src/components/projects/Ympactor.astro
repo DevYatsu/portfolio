@@ -1,0 +1,83 @@
+---
+import ProjectPage from "./ProjectPage.astro";
+import type { Language } from "../../types";
+
+interface Props {
+	lang: Language;
+}
+
+const { lang } = Astro.props;
+const en = lang === "en";
+---
+
+<ProjectPage
+	id="ympactor"
+	lang={lang}
+	title={en ? "Ympactor: Install Your Own iPhone Apps | Yanis Amani" : "Ympactor : installer ses apps sur iPhone | Yanis Amani"}
+	description={en ? "Ympactor installs your own apps on an iPhone or iPad from macOS, Windows or Linux, and renews them before they expire." : "Ympactor installe vos propres apps sur iPhone ou iPad depuis macOS, Windows ou Linux, et les renouvelle avant leur expiration."}
+	note={en ? "Open source under the MIT license." : "Open source, sous licence MIT."}
+>
+	{en ? (
+		<Fragment>
+			<h2>Seven days</h2>
+			<p>With a free Apple ID, anyone can install their own app on their own iPhone. But Apple's approval only lasts seven days, and then the app stops opening.</p>
+			<p>Ympactor takes care of that. It installs the app over a cable or Wi-Fi, counts the days and renews the approval in time.</p>
+
+			<h2>Giving a project a second life</h2>
+			<p>Ympactor continues <a href="https://github.com/claration/Impactor">Impactor</a>, a project by claration that was archived. I kept its foundation and built on it:</p>
+			<ul>
+				<li><strong>A new interface</strong> that guides you from the first launch</li>
+				<li><strong>More reliable renewals,</strong> with a warning if an app is about to expire while its phone is away</li>
+				<li><strong>Several apps in a row,</strong> on several devices</li>
+				<li><strong>Safer accounts,</strong> kept in the computer's own password vault</li>
+			</ul>
+
+			<h2>The hard part: large apps</h2>
+			<p>Before an iPhone accepts an app, the app has to be signed, a bit like a sealed letter. The biggest file was copied up to four times in memory along the way. Ympactor now adds the signature directly in place, and needs about half the memory for the same result.</p>
+
+			<h2>Inside the app</h2>
+			<div class="shots">
+				<figure>
+					<img src="/ympactor-images/welcome.webp" width="1400" height="974" loading="lazy" alt="Ympactor welcome screen: pick an app, sign it as yours, keep it running" />
+					<figcaption>The first launch explains the three steps</figcaption>
+				</figure>
+				<figure>
+					<img src="/ympactor-images/sources.webp" width="1400" height="974" loading="lazy" alt="Ympactor install page with a list of apps from a source, each with an Install button" />
+					<figcaption>Installing from a catalog of apps or a link</figcaption>
+				</figure>
+			</div>
+			<p>The apps and the account shown are examples.</p>
+		</Fragment>
+	) : (
+		<Fragment>
+			<h2>Sept jours</h2>
+			<p>Avec un identifiant Apple gratuit, tout le monde peut installer sa propre app sur son iPhone. Mais l'autorisation d'Apple ne dure que sept jours, puis l'app ne s'ouvre plus.</p>
+			<p>Ympactor s'en occupe. Il installe l'app par câble ou en Wi-Fi, compte les jours et renouvelle l'autorisation à temps.</p>
+
+			<h2>Donner une seconde vie à un projet</h2>
+			<p>Ympactor prolonge <a href="https://github.com/claration/Impactor">Impactor</a>, un projet de claration qui avait été archivé. J'ai gardé ses fondations et construit dessus :</p>
+			<ul>
+				<li><strong>Une nouvelle interface</strong> qui vous guide dès le premier lancement</li>
+				<li><strong>Des renouvellements plus fiables,</strong> avec une alerte si une app va expirer pendant que son téléphone est absent</li>
+				<li><strong>Plusieurs apps à la suite,</strong> sur plusieurs appareils</li>
+				<li><strong>Des comptes mieux protégés,</strong> dans le trousseau de mots de passe de l'ordinateur</li>
+			</ul>
+
+			<h2>Le plus dur : les grosses apps</h2>
+			<p>Pour qu'un iPhone accepte une app, il faut d'abord la signer, un peu comme une lettre scellée. Le plus gros fichier était copié jusqu'à quatre fois en mémoire au passage. Ympactor ajoute maintenant la signature directement sur place, et utilise environ deux fois moins de mémoire pour le même résultat.</p>
+
+			<h2>Dans l'app</h2>
+			<div class="shots">
+				<figure>
+					<img src="/ympactor-images/welcome.webp" width="1400" height="974" loading="lazy" alt="Écran de bienvenue d'Ympactor : choisir une app, la signer, la garder active" />
+					<figcaption>Le premier lancement explique les trois étapes</figcaption>
+				</figure>
+				<figure>
+					<img src="/ympactor-images/sources.webp" width="1400" height="974" loading="lazy" alt="Page d'installation d'Ympactor avec les apps d'une source, chacune avec un bouton Installer" />
+					<figcaption>Installer depuis un catalogue d'apps ou un lien</figcaption>
+				</figure>
+			</div>
+			<p>Les apps et le compte affichés sont des exemples.</p>
+		</Fragment>
+	)}
+</ProjectPage>

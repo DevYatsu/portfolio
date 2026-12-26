@@ -1,6 +1,5 @@
 ---
-import Layout from "../../layouts/Layout.astro";
-import { workKind, workNeighbours } from "../../data/portfolio";
+import ProjectPage from "./ProjectPage.astro";
 import type { Language } from "../../types";
 
 interface Props {
@@ -9,198 +8,87 @@ interface Props {
 
 const { lang } = Astro.props;
 const en = lang === "en";
-const base = en ? "" : "/fr";
 
-const t = en
-	? {
-			title: "Ghaiari: Car-Parts Marketplace for Libya | Yanis Amani",
-			description: "Ghaiari is a car-parts marketplace for Libya, with a React Native buyer app, an Astro seller portal and a Supabase backend.",
-			tagline: "A car-parts marketplace for Libya. Mobile app for buyers, web dashboard for sellers, all backed by Supabase.",
-			source: "Private source. Code available on request.",
-			visit: "Visit ghaiari.com",
-			earlier: "Screenshots show an earlier build, from when the project was called Axto.",
-			techLabel: "Tech Stack",
-		}
-	: {
-			title: "Ghaiari : marketplace de pièces auto en Libye | Yanis Amani",
-			description: "Ghaiari est une marketplace de pièces auto pour la Libye, avec app acheteurs React Native, portail vendeurs Astro et backend Supabase.",
-			tagline: "Une marketplace de pièces auto pour la Libye. App mobile React Native pour les acheteurs, portail web Astro pour les vendeurs.",
-			source: "Source privée. Code disponible sur demande.",
-			visit: "Visiter ghaiari.com",
-			earlier: "Les captures montrent une version antérieure, quand le projet s'appelait Axto.",
-			techLabel: "Stack Technique",
-		};
-const { prev, next } = workNeighbours("ghaiari");
-
-const breadcrumbs = [
-	{ name: en ? "Home" : "Accueil", path: en ? "/" : "/fr" },
-	{ name: en ? "Works" : "Travaux", path: `${base}/#works` },
-	{ name: "Ghaiari", path: `${base}/projects/ghaiari` },
+const shots = [
+	["home", "Browse by category for the selected car", "Parcourir les catégories pour la voiture choisie"],
+	["search", "Find a part by name or OEM number", "Trouver une pièce par nom ou référence OEM"],
+	["product-details", "Price, stock, condition and seller", "Prix, stock, état et vendeur"],
+	["cart-with-products", "Cart", "Panier"],
+	["checkout-address", "Delivery address", "Adresse de livraison"],
+	["notifications", "Order updates", "Suivi des commandes"],
 ];
 ---
 
-<Layout title={t.title} description={t.description} lang={lang} breadcrumbs={breadcrumbs} index>
-	<article class="project-page" data-animate>
-		<div class="container">
-			<header class="project-head">
-				<p class="project-layer">{workKind("ghaiari", lang)}</p>
-				<h1 class="project-title">Ghaiari</h1>
-				<p class="project-tagline">{t.tagline}</p>
-			</header>
+<ProjectPage
+	id="ghaiari"
+	lang={lang}
+	title={en ? "Ghaiari: Car-Parts Marketplace for Libya | Yanis Amani" : "Ghaiari : marketplace de pièces auto en Libye | Yanis Amani"}
+	description={en ? "Ghaiari is a car-parts marketplace for Libya, with a React Native buyer app, an Astro seller portal and a Supabase backend." : "Ghaiari est une marketplace de pièces auto pour la Libye, avec app acheteurs React Native, portail vendeurs Astro et backend Supabase."}
+	note={en ? "The source is private. I can show the code on request." : "Le code est privé. Je peux le montrer sur demande."}
+>
+	{en ? (
+		<Fragment>
+			<h2>What it does</h2>
+			<p>A car part that looks right can still be the wrong one for your model. In Ghaiari, buyers choose their car, find a part and check that it fits. They pay in the app and follow the delivery. Sellers manage their parts, orders and earnings on the web.</p>
 
-			<div class="project-layout">
-				<aside class="project-meta">
-					<div class="project-links">
-						<a href="https://ghaiari.com/" target="_blank" rel="noopener noreferrer" class="btn-primary">{t.visit}</a>
-					</div>
-					<p class="source-note">{t.source}</p>
-					<div class="project-meta__block">
-						<span class="tech-label">{t.techLabel}</span>
-						<div class="tech-list">
-							<a href="https://reactnative.dev" target="_blank" rel="noopener noreferrer" class="tech-tag">React Native</a>
-							<a href="https://astro.build" target="_blank" rel="noopener noreferrer" class="tech-tag">Astro</a>
-							<a href="https://supabase.com" target="_blank" rel="noopener noreferrer" class="tech-tag">Supabase</a>
-							<a href="https://postgresql.org" target="_blank" rel="noopener noreferrer" class="tech-tag">Postgres</a>
-						</div>
-					</div>
-				</aside>
+			<h2>The life of an order</h2>
+			<ol class="flow">
+				<li><strong>Ordered</strong>The part is reserved and paid for in one go. It's all or nothing, so nobody pays for a part that is already sold.</li>
+				<li><strong>Shipped</strong>The seller sends the part, and the buyer gets a notification.</li>
+				<li><strong>Delivered</strong>The seller's earnings are added to their account.</li>
+			</ol>
 
-				<div class="project-content">
-				{en ? (
-					<Fragment>
-						<h2>What it does</h2>
-						<p>Ghaiari connects auto parts buyers and sellers. Buyers find parts through a React Native app and pay from an in-app wallet; sellers manage listings and orders through an Astro web portal. Vehicle compatibility data shows whether a part fits the buyer's car.</p>
+			<h2>The hard part: money and trust</h2>
+			<p>When people pay, the rules have to hold everywhere. I put them in one place, the database, which checks orders, payments and access itself. Whether a request comes from the app or the website, the same rules apply.</p>
 
-						<h2>Architecture</h2>
-						<p>Two frontends, one backend:</p>
-						<ul>
-							<li><strong>Mobile app</strong>: React Native (Expo). Browse by vehicle, search parts, order, and receive push notifications.</li>
-							<li><strong>Seller and admin web</strong>: server-rendered Astro for listings, orders and moderation.</li>
-							<li><strong>Backend</strong> : Supabase gère l'authentification, Postgres avec Row Level Security, le stockage, les tâches cron et l'envoi des notifications push.</li>
-						</ul>
+			<h2>Three languages, two directions</h2>
+			<p>Ghaiari works in Arabic, French and English. Arabic reads from right to left, so the interface changes direction, and search has to find a part in any of the three.</p>
 
-						<h2>Key decisions</h2>
-						<p><strong>Vehicle compatibility in the database.</strong> A dedicated table links parts to vehicle models, and a Postgres function answers whether a part fits a given model.</p>
-						<p><strong>Supabase RLS for multi-tenant data.</strong> Every row in the database has a <code>seller_id</code>, and Row Level Security policies enforce that sellers only see their own orders and inventory. Buyers see only public listing data. This means the mobile app queries Postgres directly: no custom API layer needed for reads.</p>
-
-						<p class="pull-quote">Saying no to features was harder than building them.</p>
-
-						<h2>The hard parts</h2>
-						<p><strong>Search.</strong> Catalog search runs ILIKE queries across Arabic, English and French titles, backed by trigram indexes so the wildcard matches stay usable.</p>
-
-						<h2>Screenshots</h2>
-						<p>{t.earlier}</p>
-						<div class="screenshot-grid screenshot-grid--phone">
-							<figure class="screenshot">
-								<img src="/ghaiari-images/home.png" alt="Ghaiari home screen" loading="lazy" width="200" height="433" />
-								<figcaption>Browse listings by vehicle</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/search.png" alt="Ghaiari search screen" loading="lazy" width="200" height="433" />
-								<figcaption>Find parts by name or OEM number</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/product-details.png" alt="Ghaiari product details" loading="lazy" width="200" height="433" />
-								<figcaption>Compatibility info, price, seller</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/cart-empty.png" alt="Empty cart" loading="lazy" width="200" height="433" />
-								<figcaption>Empty state</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/cart-with-products.png" alt="Cart with products" loading="lazy" width="200" height="433" />
-								<figcaption>Items ready for checkout</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/checkout-address.png" alt="Checkout address form" loading="lazy" width="200" height="433" />
-								<figcaption>Shipping address</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/checkout-credit-card.png" alt="Checkout payment" loading="lazy" width="200" height="433" />
-								<figcaption>Payment step</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/notifications.png" alt="Notifications" loading="lazy" width="200" height="433" />
-								<figcaption>Notifications</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/profile.png" alt="Profile screen" loading="lazy" width="200" height="433" />
-								<figcaption>Account and saved searches</figcaption>
-							</figure>
-						</div>
-
-						<h2>What I learned</h2>
-						<p>This was my first full-stack marketplace and the project where I learned to say no. The feature list kept growing, and every addition had to work across the app, the web portal and the database rules.</p>
-					</Fragment>
-				) : (
-					<Fragment>
-						<h2>Ce que ça fait</h2>
-						<p>Ghaiari connecte acheteurs et vendeurs de pièces auto. Les acheteurs trouvent leurs pièces via une app React Native et paient depuis un portefeuille intégré ; les vendeurs gèrent annonces et commandes via un portail web Astro. Les données de compatibilité indiquent si une pièce correspond à la voiture de l'acheteur.</p>
-
-						<h2>Architecture</h2>
-						<p>Deux frontends, un backend :</p>
-						<ul>
-							<li><strong>App mobile</strong>: React Native (Expo). Parcourir par véhicule, rechercher des pièces, commander et recevoir des notifications push.</li>
-							<li><strong>Web vendeurs et admins</strong>: Astro rendu côté serveur pour les annonces, les commandes et la modération.</li>
-							<li><strong>Backend</strong> : Supabase gère l'authentification, Postgres avec Row Level Security, le stockage, les tâches cron et l'envoi des notifications push.</li>
-						</ul>
-
-						<p class="pull-quote">Dire non à des fonctionnalités a été plus dur que de les construire.</p>
-
-						<h2>Captures d'écran</h2>
-						<p>{t.earlier}</p>
-						<div class="screenshot-grid screenshot-grid--phone">
-							<figure class="screenshot">
-								<img src="/ghaiari-images/home.png" alt="Écran d'accueil Ghaiari" loading="lazy" width="200" height="433" />
-								<figcaption>Parcourir les annonces par véhicule</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/search.png" alt="Recherche Ghaiari" loading="lazy" width="200" height="433" />
-								<figcaption>Trouver des pièces par nom ou numéro OEM</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/product-details.png" alt="Détails du produit" loading="lazy" width="200" height="433" />
-								<figcaption>Infos de compatibilité, prix, vendeur</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/cart-empty.png" alt="Panier vide" loading="lazy" width="200" height="433" />
-								<figcaption>État vide</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/cart-with-products.png" alt="Panier avec articles" loading="lazy" width="200" height="433" />
-								<figcaption>Articles prêts pour le paiement</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/checkout-address.png" alt="Adresse de livraison" loading="lazy" width="200" height="433" />
-								<figcaption>Adresse de livraison</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/checkout-credit-card.png" alt="Paiement par carte" loading="lazy" width="200" height="433" />
-								<figcaption>Étape de paiement</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/notifications.png" alt="Notifications" loading="lazy" width="200" height="433" />
-								<figcaption>Notifications</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/ghaiari-images/profile.png" alt="Profil" loading="lazy" width="200" height="433" />
-								<figcaption>Compte et recherches sauvegardées</figcaption>
-							</figure>
-						</div>
-
-						<h2>Ce que j'ai appris</h2>
-						<p>Mon premier marketplace full-stack et le projet où j'ai appris à dire non. La liste de fonctionnalités n'arrêtait pas de s'allonger, et chaque ajout devait fonctionner dans l'app, le portail web et les règles de la base de données.</p>
-					</Fragment>
-				)}
-				</div>
+			<h2>The buyer app</h2>
+			<p>The project was called Axto when these screens were captured.</p>
+			<div class="shots shots--phone">
+				{shots.map(([file, caption]) => (
+					<figure>
+						<img src={`/ghaiari-images/${file}.webp`} width="540" height="1169" loading="lazy" alt={`Ghaiari app: ${caption}`} />
+						<figcaption>{caption}</figcaption>
+					</figure>
+				))}
 			</div>
-		</div>
-	</article>
 
-	<nav class="project-nav">
-		<div class="container project-nav-inner">
-			<a href={`${base}/projects/${prev.id}`} class="btn-ghost">{prev.name}</a>
-			<a href={`${base}/projects/${next.id}`} class="btn-ghost">{next.name}</a>
-		</div>
-	</nav>
-</Layout>
+			<h2>What I learned</h2>
+			<p>To say no. Each new idea has to work in the app, on the website and in the database, so the best features are the ones you choose carefully.</p>
+		</Fragment>
+	) : (
+		<Fragment>
+			<h2>Ce que ça fait</h2>
+			<p>Une pièce auto qui semble être la bonne peut ne pas convenir à votre modèle. Sur Ghaiari, l'acheteur choisit sa voiture, trouve une pièce et vérifie qu'elle correspond. Il paie dans l'app et suit la livraison. Les vendeurs gèrent leurs pièces, leurs commandes et leurs gains sur le web.</p>
+
+			<h2>La vie d'une commande</h2>
+			<ol class="flow">
+				<li><strong>Commandée</strong>La pièce est réservée et payée d'un seul coup. C'est tout ou rien : personne ne paie une pièce déjà vendue.</li>
+				<li><strong>Expédiée</strong>Le vendeur envoie la pièce, et l'acheteur reçoit une notification.</li>
+				<li><strong>Livrée</strong>Les gains du vendeur sont ajoutés à son compte.</li>
+			</ol>
+
+			<h2>Le plus dur : l'argent et la confiance</h2>
+			<p>Quand des gens paient, les règles doivent tenir partout. Je les ai mises à un seul endroit, la base de données, qui vérifie elle-même les commandes, les paiements et les accès. Que la demande vienne de l'app ou du site, les mêmes règles s'appliquent.</p>
+
+			<h2>Trois langues, deux sens de lecture</h2>
+			<p>Ghaiari fonctionne en arabe, en français et en anglais. L'arabe se lit de droite à gauche : l'interface change de sens, et la recherche doit trouver une pièce dans les trois langues.</p>
+
+			<h2>L'app des acheteurs</h2>
+			<p>Le projet s'appelait Axto quand ces écrans ont été capturés.</p>
+			<div class="shots shots--phone">
+				{shots.map(([file, , caption]) => (
+					<figure>
+						<img src={`/ghaiari-images/${file}.webp`} width="540" height="1169" loading="lazy" alt={`App Ghaiari : ${caption}`} />
+						<figcaption>{caption}</figcaption>
+					</figure>
+				))}
+			</div>
+
+			<h2>Ce que j'ai appris</h2>
+			<p>À dire non. Chaque nouvelle idée doit marcher dans l'app, sur le site et dans la base de données : les meilleures fonctionnalités sont celles qu'on choisit avec soin.</p>
+		</Fragment>
+	)}
+</ProjectPage>

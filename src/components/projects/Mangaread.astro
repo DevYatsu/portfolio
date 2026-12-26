@@ -1,6 +1,5 @@
 ---
-import Layout from "../../layouts/Layout.astro";
-import { workKind, workNeighbours } from "../../data/portfolio";
+import ProjectPage from "./ProjectPage.astro";
 import type { Language } from "../../types";
 
 interface Props {
@@ -9,173 +8,75 @@ interface Props {
 
 const { lang } = Astro.props;
 const en = lang === "en";
-const base = en ? "" : "/fr";
-
-const t = en
-	? {
-			title: "MangaReader: Self-Hosted Manga Library | Yanis Amani",
-			description: "A self-hosted manga library in Rust: multi-source sync, series merging, accounts and a fast web reader.",
-			tagline: "A manga reader that scrapes chapters from third-party sites, merges them into series, and serves them through a web interface.",
-			github: "View on GitHub",
-			techLabel: "Tech Stack",
-		}
-	: {
-			title: "MangaReader : bibliothèque de manga | Yanis Amani",
-			description: "Une bibliothèque de manga auto-hébergée en Rust : sync multi-sources, fusion de séries, comptes et lecteur web rapide.",
-			tagline: "Un lecteur de manga qui scrape des chapitres depuis des sites tiers, les fusionne en séries, et les sert via une interface web.",
-			github: "Voir sur GitHub",
-			techLabel: "Stack Technique",
-		};
-
-const mermaidSource = `flowchart TB
-    CLI[ScraperEngine] --> DB[(SQLite)]
-    WEB[Axum Server] --> DB
-    WEB <--> BROWSER[Browser]`;
-
-const { prev, next } = workNeighbours("mangaread");
-
-const breadcrumbs = [
-	{ name: en ? "Home" : "Accueil", path: en ? "/" : "/fr" },
-	{ name: en ? "Works" : "Travaux", path: `${base}/#works` },
-	{ name: "MangaReader", path: `${base}/projects/mangaread` },
-];
 ---
 
-<Layout title={t.title} description={t.description} lang={lang} breadcrumbs={breadcrumbs} index>
-	<article class="project-page" data-animate>
-		<div class="container">
-			<header class="project-head">
-				<p class="project-layer">{workKind("mangaread", lang)}</p>
-				<h1 class="project-title">MangaReader</h1>
-				<p class="project-tagline">{t.tagline}</p>
-			</header>
+<ProjectPage
+	id="mangaread"
+	lang={lang}
+	title={en ? "MangaReader: Self-Hosted Manga Library | Yanis Amani" : "MangaReader : bibliothèque de manga | Yanis Amani"}
+	description={en ? "MangaReader gathers manga chapters from several sites into one library on your own server, and remembers where each reader stopped." : "MangaReader réunit les chapitres de plusieurs sites dans une bibliothèque sur votre propre serveur, et retient où chaque lecteur s'est arrêté."}
+>
+	{en ? (
+		<Fragment>
+			<h2>What it does</h2>
+			<p>Following a manga often means jumping between sites and forgetting where you stopped. MangaReader brings everything into one library, on your own server, for you and the people you share it with. You can start on your computer and continue on your phone.</p>
 
-			<div class="project-layout">
-				<aside class="project-meta">
-					<div class="project-links">
-						<a href="https://github.com/DevYatsu/mangareader" target="_blank" rel="noopener noreferrer" class="btn-primary">{t.github}</a>
-					</div>
-					<div class="project-meta__block">
-						<span class="tech-label">{t.techLabel}</span>
-						<div class="tech-list">
-							<a href="https://rust-lang.org" target="_blank" rel="noopener noreferrer" class="tech-tag">Rust</a>
-							<a href="https://docs.rs/axum" target="_blank" rel="noopener noreferrer" class="tech-tag">Axum</a>
-							<a href="https://sqlite.org" target="_blank" rel="noopener noreferrer" class="tech-tag">SQLite</a>
-							<a href="https://docker.com" target="_blank" rel="noopener noreferrer" class="tech-tag">Docker</a>
-							<a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener noreferrer" class="tech-tag">HTML/CSS/JS</a>
-						</div>
-					</div>
-				</aside>
+			<h2>From scattered sites to one shelf</h2>
+			<ol class="flow">
+				<li><strong>Find</strong>It checks several sites for new chapters, on its own.</li>
+				<li><strong>Merge</strong>When two sites have the same series, they become one entry on the shelf.</li>
+				<li><strong>Read</strong>As a long strip, page by page or two pages at a time, starting where you stopped.</li>
+			</ol>
 
-				<div class="project-content">
-				{en ? (
-					<Fragment>
-						<h2>What it does</h2>
-						<p>MangaReader is a self-hosted manga library. It fetches chapters from third-party sites, merges the same title into one series, and serves a reader with accounts, bookmarks and synced progress. New chapters sync in the background.</p>
+			<h2>The hard part: every site is different</h2>
+			<p>No two sites are built the same way, and some only show their chapters to a real browser. So MangaReader drives one, like a visitor would.</p>
+			<p>Each site has its own small module. If one stops responding, the others carry on, and adding a new site doesn't touch the rest.</p>
 
-						<h2>Architecture</h2>
-						<p>Three Rust crates in one workspace:</p>
-						<ul>
-							<li><strong>mangaread-core</strong>: domain types, SQLite repository, series merging logic</li>
-							<li><strong>scraper</strong>: SiteAdapter trait with per-site implementations (Demonicscans, Manhuaplus), CLI binary + library</li>
-							<li><strong>website</strong>: Axum web server with <a href="https://maud.lambda.xyz/" target="_blank" rel="noopener noreferrer">Maud</a> templates, accounts, an admin area and static assets</li>
-						</ul>
-						<p>The database uses <a href="https://sqlite.org" target="_blank" rel="noopener noreferrer">SQLite</a> in WAL mode, in a single file.</p>
-						<p>Series from different sources are merged by normalized title.</p>
-
-						<pre class="mermaid">{mermaidSource}</pre>
-
-						<p><strong>Accounts are optional.</strong> Visitors can read without signing in, and their progress stays in the browser. Signed-in readers get progress, bookmarks and notes synced across devices.</p>
-
-						<h2>Screenshots</h2>
-						<div class="screenshot-grid">
-							<figure class="screenshot">
-								<img src="/mangareader-images/home.jpg" alt="MangaReader home page" loading="lazy" width="400" height="248" />
-								<figcaption>Browse your series library</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/mangareader-images/series.jpg" alt="MangaReader series view" loading="lazy" width="400" height="248" />
-								<figcaption>View chapters and track reading</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/mangareader-images/series-details.jpg" alt="MangaReader series details" loading="lazy" width="400" height="248" />
-								<figcaption>Manage and organize</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/mangareader-images/chapter.jpg" alt="MangaReader chapter view" loading="lazy" width="400" height="248" />
-								<figcaption>Chapter viewing interface</figcaption>
-							</figure>
-						</div>
-
-						<h2>The hard parts</h2>
-						<p><strong>Chromedriver.</strong> The scraper uses a real browser for JavaScript-heavy manga sites. Getting chromedriver to behave in Docker was 30% of the dev time. Headless mode bugs, sandbox issues, zombie processes: the usual webdriver circus.</p>
-						<p><strong><a href="https://sqlite.org" target="_blank" rel="noopener noreferrer">SQLite</a> and threading.</strong> <a href="https://docs.rs/rusqlite" target="_blank" rel="noopener noreferrer">rusqlite</a>'s Connection isn't Sync, so each scraper thread opens its own connection. The main AppState wraps its own in a <a href="https://doc.rust-lang.org/std/sync/struct.Mutex.html" target="_blank" rel="noopener noreferrer">Mutex</a>. Sounds simple, but the borrow checker had opinions.</p>
-
-						<p class="pull-quote">Fighting the borrow checker for the 50th time at 2am is a rite of passage.</p>
-
-						<h2>What I learned</h2>
-						<p>Splitting this <a href="https://www.rust-lang.org/" target="_blank" rel="noopener noreferrer">Rust</a> project into workspace crates taught me more than any tutorial. Rust's type system is genuinely great for domain modeling (no invalid states possible), but fighting the borrow checker for the 50th time at 2am is a rite of passage.</p>
-						<p>The scraper adapter pattern (trait + per-site implementations) paid off immediately when adding a second source. And the sync loop (background thread, 6-hour interval, parallel scraping) taught me about <a href="https://tokio.rs" target="_blank" rel="noopener noreferrer">Tokio</a> channels and graceful shutdown the hard way.</p>
-						<p>Also: always pin your chromedriver version. Always.</p>
-					</Fragment>
-				) : (
-					<Fragment>
-						<h2>Ce que ça fait</h2>
-						<p>MangaReader est une bibliothèque de manga auto-hébergée. Elle récupère des chapitres sur des sites tiers, fusionne un même titre en une série, et sert un lecteur avec comptes, marque-pages et progression synchronisée. Les nouveaux chapitres se synchronisent en arrière-plan.</p>
-
-						<h2>Architecture</h2>
-						<p>Trois crates Rust dans un workspace :</p>
-						<ul>
-							<li><strong>mangaread-core</strong>: types du domaine, repository SQLite, logique de fusion des séries</li>
-							<li><strong>scraper</strong>: trait SiteAdapter avec implémentations par site (Demonicscans, Manhuaplus), binaire CLI + bibliothèque</li>
-							<li><strong>website</strong>: serveur web Axum avec templates <a href="https://maud.lambda.xyz/" target="_blank" rel="noopener noreferrer">Maud</a>, comptes, espace admin et assets statiques</li>
-						</ul>
-						<p>La base de données utilise <a href="https://sqlite.org" target="_blank" rel="noopener noreferrer">SQLite</a> en mode WAL, dans un seul fichier.</p>
-
-						<pre class="mermaid">{mermaidSource}</pre>
-
-						<p><strong>Comptes optionnels.</strong> Les visiteurs lisent sans se connecter et leur progression reste dans le navigateur. Les lecteurs connectés retrouvent progression, marque-pages et notes sur tous leurs appareils.</p>
-
-						<h2>Captures d'écran</h2>
-						<div class="screenshot-grid">
-							<figure class="screenshot">
-								<img src="/mangareader-images/home.jpg" alt="Page d'accueil MangaReader" loading="lazy" width="400" height="248" />
-								<figcaption>Parcourir votre bibliothèque</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/mangareader-images/series.jpg" alt="Vue série MangaReader" loading="lazy" width="400" height="248" />
-								<figcaption>Voir les chapitres</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/mangareader-images/series-details.jpg" alt="Détails série MangaReader" loading="lazy" width="400" height="248" />
-								<figcaption>Gérer et organiser</figcaption>
-							</figure>
-							<figure class="screenshot">
-								<img src="/mangareader-images/chapter.jpg" alt="Lecture chapitre MangaReader" loading="lazy" width="400" height="248" />
-								<figcaption>Interface de lecture</figcaption>
-							</figure>
-						</div>
-
-						<h2>Les parties difficiles</h2>
-						<p><strong>Chromedriver.</strong> Le scraper utilise un vrai navigateur pour les sites manga chargés en JS. Faire marcher chromedriver dans Docker a pris 30% du temps de dev. Bugs de mode headless, problèmes de sandbox, processus zombies : le cirque habituel des webdrivers.</p>
-						<p><strong><a href="https://sqlite.org" target="_blank" rel="noopener noreferrer">SQLite</a> et le threading.</strong> La Connection de <a href="https://docs.rs/rusqlite" target="_blank" rel="noopener noreferrer">rusqlite</a> n'est pas Sync, donc chaque thread de scraping ouvre sa propre connexion. Le AppState principal wrappe la sienne dans un <a href="https://doc.rust-lang.org/std/sync/struct.Mutex.html" target="_blank" rel="noopener noreferrer">Mutex</a>. Ça semble simple, mais le borrow checker avait des opinions.</p>
-
-						<p class="pull-quote">Se battre avec le borrow checker pour la 50ème fois à 2h du matin, c'est un rite de passage.</p>
-
-						<h2>Ce que j'ai appris</h2>
-						<p>Découper ce projet <a href="https://www.rust-lang.org/" target="_blank" rel="noopener noreferrer">Rust</a> en crates de workspace m'a plus appris que n'importe quel tutoriel. Le système de types de Rust est génial pour la modélisation du domaine (pas d'états invalides possibles), mais se battre avec le borrow checker pour la 50ème fois à 2h du matin, c'est un rite de passage.</p>
-						<p>Le pattern d'adaptateur (trait + implémentations par site) a payé immédiatement en ajoutant une deuxième source. Et la boucle de sync (thread background, intervalle de 6h, scraping parallèle) m'a appris les channels <a href="https://tokio.rs" target="_blank" rel="noopener noreferrer">Tokio</a> et l'arrêt gracieux à la dure.</p>
-					</Fragment>
-				)}
-				</div>
+			<h2>The reader</h2>
+			<div class="shots">
+				<figure>
+					<img src="/mangareader-images/home.webp" width="1440" height="900" loading="lazy" alt="MangaReader home page with a featured series and a row of recently updated ones" />
+					<figcaption>Home, with the latest updates</figcaption>
+				</figure>
+				<figure>
+					<img src="/mangareader-images/series-details.webp" width="1440" height="900" loading="lazy" alt="MangaReader series page with its cover, reading progress and list of 45 chapters" />
+					<figcaption>A series, its chapters and your progress</figcaption>
+				</figure>
 			</div>
-		</div>
-	</article>
 
-	<nav class="project-nav">
-		<div class="container project-nav-inner">
-			<a href={`${base}/projects/${prev.id}`} class="btn-ghost">{prev.name}</a>
-			<a href={`${base}/projects/${next.id}`} class="btn-ghost">{next.name}</a>
-		</div>
-	</nav>
-</Layout>
+			<h2>What I learned</h2>
+			<p>Dividing a project into small, independent parts takes more thought at the start. It paid off as soon as I added the second site.</p>
+		</Fragment>
+	) : (
+		<Fragment>
+			<h2>Ce que ça fait</h2>
+			<p>Suivre un manga, c'est souvent passer d'un site à l'autre et oublier où on s'était arrêté. MangaReader réunit tout dans une seule bibliothèque, sur votre propre serveur, pour vous et vos proches. Vous pouvez commencer sur l'ordinateur et continuer sur le téléphone.</p>
+
+			<h2>De sites éparpillés à une étagère</h2>
+			<ol class="flow">
+				<li><strong>Trouver</strong>Il cherche tout seul les nouveaux chapitres sur plusieurs sites.</li>
+				<li><strong>Réunir</strong>Quand deux sites ont la même série, elle n'apparaît qu'une fois sur l'étagère.</li>
+				<li><strong>Lire</strong>En longue bande, page par page ou deux pages à la fois, à partir de l'endroit où vous vous étiez arrêté.</li>
+			</ol>
+
+			<h2>Le plus dur : chaque site est différent</h2>
+			<p>Aucun site n'est construit comme un autre, et certains ne montrent leurs chapitres qu'à un vrai navigateur. MangaReader en pilote donc un, comme le ferait un visiteur.</p>
+			<p>Chaque site a son petit module. Si l'un ne répond plus, les autres continuent, et ajouter un site ne touche pas au reste.</p>
+
+			<h2>Le lecteur</h2>
+			<div class="shots">
+				<figure>
+					<img src="/mangareader-images/home.webp" width="1440" height="900" loading="lazy" alt="Page d'accueil de MangaReader avec une série à la une et les dernières mises à jour" />
+					<figcaption>L'accueil, avec les dernières mises à jour</figcaption>
+				</figure>
+				<figure>
+					<img src="/mangareader-images/series-details.webp" width="1440" height="900" loading="lazy" alt="Page d'une série dans MangaReader avec sa couverture, la progression et ses 45 chapitres" />
+					<figcaption>Une série, ses chapitres et votre progression</figcaption>
+				</figure>
+			</div>
+
+			<h2>Ce que j'ai appris</h2>
+			<p>Découper un projet en petites parties indépendantes demande plus de réflexion au départ. Cela a payé dès l'ajout du deuxième site.</p>
+		</Fragment>
+	)}
+</ProjectPage>
