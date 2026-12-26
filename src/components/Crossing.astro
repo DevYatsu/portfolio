@@ -60,15 +60,21 @@ const t = {
 		if (grip.matches(".grip")) set(grip, grip.valueAsNumber);
 	});
 
+	let dragged = false;
+
 	// Pointers drag the window itself: a native thumb would jump to center on the cursor.
 	document.addEventListener("pointerdown", (e) => {
+		dragged = false;
 		const win = (e.target as HTMLElement).closest<HTMLElement>(".stage .win");
 		if (!win || e.button !== 0) return;
 		const stage = win.closest<HTMLElement>(".stage")!;
 		const grip = stage.querySelector<HTMLInputElement>(".grip")!;
 		const range = stage.clientWidth - win.offsetWidth;
 		const start = win.getBoundingClientRect().left - stage.getBoundingClientRect().left - e.clientX;
-		const move = (e: PointerEvent) => set(grip, ((start + e.clientX) / range) * 100);
+		const move = (m: PointerEvent) => {
+			if (Math.abs(m.clientX - e.clientX) > 4) dragged = true;
+			set(grip, ((start + m.clientX) / range) * 100);
+		};
 		const stop = () => {
 			stage.removeEventListener("pointermove", move);
 			stage.classList.remove("is-dragging");
@@ -77,6 +83,14 @@ const t = {
 		stage.classList.add("is-dragging");
 		stage.addEventListener("pointermove", move);
 		stage.addEventListener("lostpointercapture", stop, { once: true });
+	});
+
+	// Without dragging: a click on either side sends the window there.
+	document.addEventListener("click", (e) => {
+		const stage = (e.target as HTMLElement).closest<HTMLElement>(".stage");
+		if (!stage || dragged || (e.target as HTMLElement).matches(".grip")) return;
+		const box = stage.getBoundingClientRect();
+		set(stage.querySelector<HTMLInputElement>(".grip")!, e.clientX < box.left + box.width / 2 ? 0 : 100);
 	});
 </script>
 
@@ -103,6 +117,11 @@ const t = {
 	@media (prefers-reduced-motion: no-preference) {
 		.stage {
 			animation: cross 1.8s 250ms var(--ease) backwards;
+			transition: --v 700ms var(--ease);
+		}
+
+		.stage.is-dragging {
+			transition: none;
 		}
 	}
 
@@ -199,7 +218,7 @@ const t = {
 	}
 
 	/* A centered title would sit on the seam. */
-	@container (max-width: 40rem) {
+	@container (max-width: 84rem) {
 		.win__bar span {
 			padding-right: 0;
 			text-align: right;
