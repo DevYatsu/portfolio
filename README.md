@@ -5,16 +5,17 @@ Personal portfolio at [yanis-amani.ch](https://yanis-amani.ch).
 ## Stack
 
 - **Astro 7**: static site generation
-- **Vanilla CSS**: no frameworks, system font stack (JetBrains Mono self-hosted for code)
+- **Vanilla CSS**: no frameworks, tokens in `src/styles/tokens.css`, Archivo self-hosted through Fontsource
 - **Cloudflare Pages**: static hosting of `./dist/`, configured in `wrangler.jsonc`
 
 ## Features
 
-- Light/dark/system theme toggle with `localStorage` persistence
 - English and French versions, with hreflang links between them
-- SEO: canonical URLs, hreflang, JSON-LD (ProfilePage, Person, WebSite, ItemList), sitemap, OG image, robots.txt
-- Project detail pages with architecture breakdowns
-- Static output, with small client scripts for the theme, navigation and depth gauge
+- Four case studies, with their data in `src/data/portfolio.ts` and their text in `src/components/projects/`
+- Scroll-linked motion in CSS only; browsers without view timelines and visitors who prefer reduced motion get the final state
+- SEO: canonical URLs, hreflang, JSON-LD (ProfilePage, Person, WebSite, ItemList, one entry per project), sitemap, one OG image per project, robots.txt
+- Light and dark themes that follow the OS, with a button in the footer to switch
+- Static output, with small client scripts for page transitions, the hero window, the copy button and the theme button
 
 ## Commands
 
